@@ -5,7 +5,11 @@ Tutoriels : https://artoistv.univ-artois.fr/video/4334-presentation-analysewrite
 
 Cette application permet d’évaluer un très grand nombre de fichiers réalisés par des étudiants en suivant les consignes du fichier d’analyse. Elle permet de facilité l'importation des notes et des feedbacks des étudiants sur Moodle.
 
-C’est une application console (sans interface) écrite en java.
+## Version 4.5.7
+
+AnalyseWriter est une application Java avec une interface graphique. Le code source de cette version se trouve dans `src`. Les exécutables déjà présents dans le dépôt correspondent à des versions antérieures.
+
+Pour compiler et lancer le projet dans Eclipse, installez un JDK 19, puis importez le dossier du dépôt avec **File → Import → Existing Projects into Workspace**. Les bibliothèques nécessaires se trouvent dans `libs`. La classe de lancement est `analyseWriter.fenetres.mainApp`.
 
 
 ## analyseWriter permet :

@@ -1,0 +1,10 @@
+/bin/
+/jre-image/
+/analyseWriter.jar
+/analyseWriter_lib/
+/launch4j.log
+/jpackage.log
+/base_evaluations*.xml
+/base_listes_etudiants*.xml
+/archive des bases*.zip
+/saveExport.xml

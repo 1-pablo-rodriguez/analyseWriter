@@ -2,9 +2,7 @@
 <projectDescription>
 	<name>analyseWriter</name>
 	<comment></comment>
-	<projects>
-		<project>cXML</project>
-	</projects>
+	<projects></projects>
 	<buildSpec>
 		<buildCommand>
 			<name>org.eclipse.jdt.core.javabuilder</name>
@@ -15,11 +13,4 @@
 	<natures>
 		<nature>org.eclipse.jdt.core.javanature</nature>
 	</natures>
-	<linkedResources>
-		<link>
-			<name>cXML</name>
-			<type>2</type>
-			<location>C:/Users/pabr6/eclipse-workspace/cXML</location>
-		</link>
-	</linkedResources>
 </projectDescription>
