@@ -5,7 +5,7 @@
 
   **Évaluer les compétences en traitement de texte et restituer un commentaire détaillé à chaque étudiant**
 
-  :fr: **Français**
+  <img src="docs/drapeau-fr.png" alt="Drapeau français" width="24" height="16"> **Français**
 
   ![Version 4.5.7](https://img.shields.io/badge/version-4.5.7-234d80)
   ![Format ODT](https://img.shields.io/badge/format-ODT-168a43)
