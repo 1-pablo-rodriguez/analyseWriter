@@ -72,10 +72,13 @@ flowchart TD
         F -.-> G
     end
 
+ P@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/moodle.svg", label: "Importation dans Moodle", pos: "b", h: 60, constraint: "on" }
+ 
     M@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/dossier.svg", label: "Dossier contenant les classeurs des étudiants", pos: "b", h: 60, constraint: "on" }
 
     Z --> D
     N -.-> D
+    P -.-> M
     M --> D
     C -.-> D
 
