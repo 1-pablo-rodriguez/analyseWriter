@@ -23,7 +23,16 @@ AnalyseWriter est un logiciel libre développé par **Pablo Rodriguez** à l’U
 
 ## Contexte pédagogique
 
-Un même rendu peut être obtenu avec un style de paragraphe, du formatage direct ou des sauts et espaces saisis à la main. AnalyseWriter peut examiner la structure qui produit le résultat visible. Un exercice peut ainsi attribuer des points au texte d’un titre, à l’usage du style demandé et à sa place dans le document.
+Dans un enseignement du traitement de texte, deux documents peuvent se ressembler à l’écran tout en étant construits différemment. Un titre peut être mis en forme à la main ou à l’aide d’un style de paragraphe. Une table des matières peut être saisie ligne par ligne ou générée automatiquement à partir des titres. AnalyseWriter permet d’évaluer ces choix de mise en forme et de structuration à partir de critères définis par l’enseignant.
+
+Le logiciel a été conçu pour accompagner les travaux dirigés et les évaluations à **l’Université d’Artois**, notamment en histoire et en administration économique et sociale (AES). Dans un exercice de publipostage en AES, les deux outils peuvent être utilisés ensemble. AnalyseCalc évalue le classeur qui sert de source de données, tandis qu’AnalyseWriter évalue le modèle de document Writer.
+
+<p align="center">
+  <img src="docs/Université_Artois.svg" alt="Logo de l’Université d’Artois">
+</p>
+
+- **Pour l’enseignant**, définir un barème précis, appliquer les mêmes critères à toutes les remises et repérer les difficultés récurrentes dans une promotion.
+- **Pour l’étudiant**, comprendre la note obtenue, voir quels critères sont réussis et identifier les compétences à retravailler.
 
 ## Fonctionnement
 
