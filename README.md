@@ -15,6 +15,8 @@
    <img src="docs/drapeau-fr.png" alt="Drapeau français" width="24" height="16"> **Français**
 </div>
 
+[![Télécharger la dernière version pour Windows](https://img.shields.io/badge/T%C3%A9l%C3%A9charger-Windows-0078D4?style=for-the-badge)](https://github.com/1-pablo-rodriguez/analyseWriter/releases/latest)
+
 [![Documentation](https://img.shields.io/badge/Documentation-Guide%20utilisateur-355F91?style=for-the-badge)](https://github.com/1-pablo-rodriguez/analyseWriter/wiki)
 
 AnalyseWriter est un logiciel libre développé par **Pablo Rodriguez** à l’Université d’Artois pour corriger les travaux de traitement de texte au format **OpenDocument Text (`.odt`)**. À partir d’un document de référence, l’enseignant choisit les critères, attribue les points et lance la correction d’un ensemble de remises. Chaque étudiant peut recevoir un feedback HTML qui détaille les résultats.
