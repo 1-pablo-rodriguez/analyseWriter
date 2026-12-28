@@ -5,11 +5,15 @@
 
   **Évaluer les compétences en traitement de texte et restituer un commentaire détaillé à chaque étudiant**
 
+  :fr: **Français**
+
   ![Version 4.5.7](https://img.shields.io/badge/version-4.5.7-234d80)
   ![Format ODT](https://img.shields.io/badge/format-ODT-168a43)
   ![Java 19](https://img.shields.io/badge/Java-19-orange)
   ![Interface Swing](https://img.shields.io/badge/interface-Swing-356ca5)
 </div>
+
+[![Documentation](https://img.shields.io/badge/Documentation-Guide%20utilisateur-355F91?style=for-the-badge)](https://github.com/1-pablo-rodriguez/analyseWriter/wiki)
 
 AnalyseWriter est un logiciel libre développé par **Pablo Rodriguez** à l’Université d’Artois pour corriger les travaux de traitement de texte au format **OpenDocument Text (`.odt`)**. À partir d’un document de référence, l’enseignant choisit les critères, attribue les points et lance la correction d’un ensemble de remises. Chaque étudiant peut recevoir un feedback HTML qui détaille les résultats.
 
@@ -22,7 +26,7 @@ Un même rendu peut être obtenu avec un style de paragraphe, du formatage direc
 | Étape | Action |
 |---|---|
 | Préparer le document de référence | Créer dans Writer un fichier `.odt` qui illustre les compétences à évaluer. |
-| Générer le fichier d’analyse | Ouvrir **Créer ou modifier un fichier d’analyse**, puis utiliser **Générer un nouveau fichier d’analyse** (`Ctrl+N)). AnalyseWriter présente les éléments du document dans une arborescence. |
+| Générer le fichier d’analyse | Ouvrir **Créer ou modifier un fichier d’analyse**, puis utiliser **Générer un nouveau fichier d’analyse** (`Ctrl+N`). AnalyseWriter présente les éléments du document dans une arborescence. |
 | Définir les critères | Activer les éléments à corriger, choisir les attributs ou le contenu à comparer, puis attribuer les points et les tolérances. |
 | Configurer et enregistrer | Définir le titre, le barème, le coefficient de progression et les contrôles utiles. Enregistrer l’évaluation dans la base ou exporter le fichier d’analyse XML. |
 | Corriger les remises | Charger l’évaluation, sélectionner le dossier des documents `.odt` et, si nécessaire, une liste d’étudiants. Lancer la correction. |
@@ -134,6 +138,7 @@ Si la génération d’un feedback s’interrompt sur un document sans date de d
 
 ## Documentation
 
+- [Guide utilisateur en français](https://github.com/1-pablo-rodriguez/analyseWriter/wiki)
 - [Présentation vidéo d’AnalyseWriter sur Artois TV](https://artoistv.univ-artois.fr/video/4334-presentation-analysewriter/)
 - [Documentation PDF du projet](documentation%20analyseWriter.pdf)
 - [AnalyseCalc, le projet associé pour évaluer les classeurs ODS](https://github.com/1-pablo-rodriguez/analyseCalc)
