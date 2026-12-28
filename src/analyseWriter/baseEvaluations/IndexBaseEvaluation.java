@@ -10,8 +10,10 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -100,12 +102,74 @@ public final class IndexBaseEvaluation {
         if (estIndex(fichier)) {
             return lireIndex(fichier);
         }
-        String texte = texteAncienneBase(fichier);
-        node catalogue = new node().allFirstNodesEvaluationFichierOnly(texte);
+        return catalogueAncien(Files.readString(fichier));
+    }
+
+    private static node catalogueAncien(String texte) throws IOException {
+        if (!ANCIENNE_BASE.matcher(texte).find()) {
+            throw new IOException("Le fichier n’est pas une base d’évaluations d’AnalyseWriter.");
+        }
+        String contenu = texte.replace("\t", "").replace("\r", "").replace("\n", "");
+        node catalogue = new node().allFirstNodesEvaluationFichierOnly(contenu);
         if (catalogue == null || !"evaluations".equals(catalogue.getNomElt())) {
             throw new IOException("Base d’évaluations illisible.");
         }
         return catalogue;
+    }
+
+    public static synchronized void echanger(Path fichier, int ligne, int destination, int nombreAffiche,
+            node selection, node voisine) throws IOException {
+        if (ligne < 0 || ligne >= nombreAffiche || destination < 0 || destination >= nombreAffiche
+                || Math.abs(ligne - destination) != 1) {
+            throw new IOException("Les deux lignes à échanger doivent être voisines.");
+        }
+        String original = Files.readString(fichier);
+        boolean indexe = estIndex(fichier);
+        node catalogue = indexe ? lireIndex(original) : catalogueAncien(original);
+        var entrees = catalogue.getNodes();
+        if (entrees.size() != nombreAffiche || !memeEntree(entrees.get(ligne), selection)
+                || !memeEntree(entrees.get(destination), voisine)) {
+            throw new IOException("La base a changé depuis son affichage. Rechargez-la avant de déplacer une évaluation.");
+        }
+        if (indexe) {
+            Collections.swap(entrees, ligne, destination);
+            ecrireIndex(fichier, catalogue);
+        } else {
+            echangerBlocs(fichier, original, ligne, destination, nombreAffiche);
+        }
+    }
+
+    private static boolean memeEntree(node premiere, node seconde) {
+        String id = identifiant(premiere);
+        if (id != null) {
+            return id.equals(identifiant(seconde));
+        }
+        return Objects.equals(premiere.getAttributs().get("name"), seconde.getAttributs().get("name"))
+                && Objects.equals(premiere.getAttributs().get("date"), seconde.getAttributs().get("date"));
+    }
+
+    private static void echangerBlocs(Path fichier, String original, int ligne, int destination, int nombre)
+            throws IOException {
+        Matcher racine = ANCIENNE_BASE.matcher(original);
+        if (!racine.find()) {
+            throw new IOException("Le fichier n’est pas une base d’évaluations d’AnalyseWriter.");
+        }
+        var blocs = EVALUATION.matcher(original).region(racine.start(1), racine.end(1)).results().toList();
+        if (blocs.size() != nombre) {
+            throw new IOException("Impossible d’identifier les évaluations à déplacer.");
+        }
+        var haute = blocs.get(Math.min(ligne, destination));
+        var basse = blocs.get(Math.max(ligne, destination));
+        String modifie = new StringBuilder(original.length())
+                .append(original, 0, haute.start()).append(basse.group())
+                .append(original, haute.end(), basse.start()).append(haute.group())
+                .append(original, basse.end(), original.length()).toString();
+        ecrireAtomiquement(fichier, modifie);
+    }
+
+    public static boolean correspondEvaluationChargee(node entree, node chargee) {
+        String id = chargee.getAttributs().get(ID_CHARGE);
+        return id == null ? identifiant(entree) == null && memeEntree(entree, chargee) : id.equals(identifiant(entree));
     }
 
     static synchronized node charger(Path index, String id) throws IOException {
@@ -246,6 +310,10 @@ public final class IndexBaseEvaluation {
     }
 
     private static node lireIndex(Path index) throws IOException {
+        return lireIndex(Files.readString(index));
+    }
+
+    private static node lireIndex(String contenu) throws IOException {
         XMLInputFactory fabrique = XMLInputFactory.newFactory();
         fabrique.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         fabrique.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
@@ -254,7 +322,7 @@ public final class IndexBaseEvaluation {
         Set<String> chemins = new HashSet<>();
 
         try {
-            XMLStreamReader xml = fabrique.createXMLStreamReader(new StringReader(Files.readString(index)));
+            XMLStreamReader xml = fabrique.createXMLStreamReader(new StringReader(contenu));
             try {
                 if (xml.nextTag() != XMLStreamConstants.START_ELEMENT || !RACINE.equals(xml.getLocalName())
                         || !"1".equals(xml.getAttributeValue(null, "version"))) {

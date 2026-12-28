@@ -12,7 +12,9 @@ import java.awt.event.MouseListener;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Paths;
+import java.util.Collections;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,7 +45,6 @@ import analyseWriter.baseEvaluations.creerNouvelleEvaluation;
 import analyseWriter.baseEvaluations.myTableBaseEvaluation;
 import analyseWriter.baseEvaluations.recupeNodeBaseEvaluations;
 import analyseWriter.baseEvaluations.removeEvaluation;
-import analyseWriter.baseEvaluations.trierParDateDecroissanteLaBase;
 import cXML.Run;
 import cXML.node;
 import net.lingala.zip4j.exception.ZipException;
@@ -79,6 +80,8 @@ public class baseDonneesEvaluations extends JFrame {    /**
 	private final JButton btnFusionnerBase = new JButton("<html>Importer des évaluations<br>depuis une autre base</html>");
 	private final JButton btnChargerFichierAnalyse = new JButton("<html>Créer une évaluation à <br>partir d'un fichier d'analyse</html>");
 	private final static JLabel lblCheminVersBase = new JLabel(commandes.PathBaseEvaluations);
+	private final JButton btnMonterEvaluation = new JButton("Monter");
+	private final JButton btnDescendreEvaluation = new JButton("Descendre");
 	private final JButton btnArchiveBase = new JButton("<html>Copie de sauvegarde</html>");
 
 	
@@ -154,7 +157,7 @@ public baseDonneesEvaluations() {
 	scrollPaneBoutons = new JScrollPane(panelGauche);
 	
 	getContentPane().add(scrollPaneBoutons, BorderLayout.WEST);
-	panelGauche.setLayout(new MigLayout("", "[:300px:400px,fill]", "[53px][][][][20px:n][][][][][30.00][20px:n][][][]"));
+	panelGauche.setLayout(new MigLayout("", "[:300px:400px,fill]", "[53px][][][][20px:n][][][][][30.00][][][][]"));
 	btndefautBaseEvaluation.setToolTipText("Recharge la base de données par défaut.");
 	
 	btndefautBaseEvaluation.setHorizontalAlignment(SwingConstants.LEFT);
@@ -222,6 +225,15 @@ public baseDonneesEvaluations() {
 	
 	
 	btnRenommeFichierAnalyse.setFont(new Font("Tahoma", Font.BOLD, 15));
+	JPanel panneauOrdre = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+	btnMonterEvaluation.setIcon(new ImageIcon(getClass().getResource("/resources/upnodemini.png")));
+	btnMonterEvaluation.setToolTipText("Monter l’évaluation sélectionnée d’une ligne dans la base.");
+	btnDescendreEvaluation.setIcon(new ImageIcon(getClass().getResource("/resources/downnodemini.png")));
+	btnDescendreEvaluation.setToolTipText("Descendre l’évaluation sélectionnée d’une ligne dans la base.");
+	panneauOrdre.add(btnMonterEvaluation);
+	panneauOrdre.add(btnDescendreEvaluation);
+	panelGauche.add(panneauOrdre, "cell 0 10,growx");
+
 	btnSupprimeEvaluation.setForeground(new Color(255, 0, 0));
 	btnSupprimeEvaluation.setFont(new Font("Tahoma", Font.BOLD, 15));
 	btnSupprimeEvaluation.setHorizontalAlignment(SwingConstants.LEFT);
@@ -243,6 +255,7 @@ public baseDonneesEvaluations() {
 		public void valueChanged(ListSelectionEvent e) {
 			//Ignore extra messages.
             if (e.getValueIsAdjusting()) return;
+			actualiserBoutonsOrdre();
             	lsm = (ListSelectionModel)e.getSource();
             if (lsm.isSelectionEmpty()) {
                 System.out.println("Aucune ligne sélectionnée.");
@@ -253,6 +266,8 @@ public baseDonneesEvaluations() {
 		}
     });
     
+	model.addTableModelListener(e -> actualiserBoutonsOrdre());
+	actualiserBoutonsOrdre();
 	ListenerAction();
     
 }
@@ -281,6 +296,52 @@ public static void selectRow(int indexRow) {
 }
 
 
+private void actualiserBoutonsOrdre() {
+	int ligne = table.getSelectedRow();
+	btnMonterEvaluation.setEnabled(ligne > 0);
+	btnDescendreEvaluation.setEnabled(ligne >= 0 && ligne < table.getRowCount() - 1);
+}
+
+private void deplacerEvaluationSelectionnee(int sens) {
+	int selection = table.getSelectedRow();
+	if (selection < 0) return;
+	int ligne = table.convertRowIndexToModel(selection);
+	int destination = ligne + sens;
+	if (destination < 0 || destination >= model.getRowCount()) return;
+
+	try {
+		node choisie = model.getEvaluationAffichee(ligne);
+		node voisine = model.getEvaluationAffichee(destination);
+		var base = commandes.evaluationsBase;
+		if (base == null || base.getNodes().size() != model.getRowCount()
+				|| base.getNodes().get(ligne) != choisie || base.getNodes().get(destination) != voisine) {
+			throw new IOException("La base affichée a changé. Rechargez-la avant de déplacer une évaluation.");
+		}
+		IndexBaseEvaluation.echanger(IndexBaseEvaluation.fichierActif(), ligne, destination,
+				model.getRowCount(), choisie, voisine);
+		Collections.swap(base.getNodes(), ligne, destination);
+		model.addOrUpdate();
+		actualiserPositionEvaluationChargee();
+		int nouvelleLigne = table.convertRowIndexToView(destination);
+		selectRow(nouvelleLigne);
+		table.scrollRectToVisible(table.getCellRect(nouvelleLigne, 0, true));
+	} catch (IOException | InvalidPathException e) {
+		JOptionPane.showMessageDialog(this, "Impossible de déplacer l’évaluation.\n" + e.getMessage(),
+				"Déplacement de l’évaluation", JOptionPane.ERROR_MESSAGE);
+	}
+}
+
+private void actualiserPositionEvaluationChargee() {
+	node chargee = commandes.evaluationChargeEnMemoire;
+	if (chargee == null) return;
+	for (int ligne = 0; ligne < model.getRowCount(); ligne++) {
+		if (IndexBaseEvaluation.correspondEvaluationChargee(model.getEvaluationAffichee(ligne), chargee)) {
+			commandes.IndexEvaluationCharger = ligne;
+			return;
+		}
+	}
+}
+
 
 /**
  * Ferme l'instance.
@@ -294,6 +355,8 @@ public static void ferme() {
 
 
 private void ListenerAction() {
+	btnMonterEvaluation.addActionListener(e -> deplacerEvaluationSelectionnee(-1));
+	btnDescendreEvaluation.addActionListener(e -> deplacerEvaluationSelectionnee(1));
 	
 	/**
 	 * Quitter le fenêtre.</br>
@@ -444,8 +507,8 @@ private void ListenerAction() {
 			new ChargePathBaseEvaluation(true);
 			if(!ChargePathBaseEvaluation.isErreurLecture()) {
 				lblCheminVersBase.setText(IndexBaseEvaluation.fichierActif().toString());
-				new trierParDateDecroissanteLaBase();
 				model.addOrUpdate();
+				actualiserPositionEvaluationChargee();
 				table.setModel(model);
 				selectRow(commandes.IndexEvaluationCharger);
 			}
@@ -571,8 +634,8 @@ private void ListenerAction() {
 					}
 				}
 				new recupeNodeBaseEvaluations();
-				new trierParDateDecroissanteLaBase();
 				model.addOrUpdate();
+				actualiserPositionEvaluationChargee();
 				table.setModel(model);
 				selectRow(commandes.IndexEvaluationCharger);
 			}

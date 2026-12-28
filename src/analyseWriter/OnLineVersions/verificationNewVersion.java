@@ -1,87 +1,69 @@
 package analyseWriter.OnLineVersions;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import analyseWriter.MEPTL.commandes;
 
 public class verificationNewVersion {
 
-    private static final String PAGE_VERSIONS = "https://forge.chapril.org/pablo/analyseWriter/releases";
-    private static final int DELAI_MAX_MS = 5000;
-    private static final Pattern CODE_VERSION = Pattern.compile("V\\d+\\.\\d+\\.\\d+");
+	public static final String RELEASES_URL = "https://github.com/1-pablo-rodriguez/analyseWriter/releases";
+	private static final String API_DERNIERE_VERSION =
+			"https://api.github.com/repos/1-pablo-rodriguez/analyseWriter/releases/latest";
+	private static final Pattern TAG_VERSION =
+			Pattern.compile("\"tag_name\"\\s*:\\s*\"[vV]?(\\d+\\.\\d+\\.\\d+)\"");
 
-    public verificationNewVersion() {
-        HttpURLConnection connexion = null;
-        try {
-            connexion = (HttpURLConnection) new URL(PAGE_VERSIONS).openConnection();
-            connexion.setConnectTimeout(DELAI_MAX_MS);
-            connexion.setReadTimeout(DELAI_MAX_MS);
+	public verificationNewVersion() {
+		commandes.newVersion = false;
+		commandes.nameNewVersion = "";
+		HttpURLConnection connexion = null;
+		try {
+			connexion = (HttpURLConnection) URI.create(API_DERNIERE_VERSION).toURL().openConnection();
+			connexion.setRequestProperty("Accept", "application/vnd.github+json");
+			connexion.setRequestProperty("User-Agent", "analyseWriter/" + commandes.version);
+			connexion.setConnectTimeout(2500);
+			connexion.setReadTimeout(3000);
 
-            int statut = connexion.getResponseCode();
-            if (statut != HttpURLConnection.HTTP_OK) {
-                throw new IOException("HTTP " + statut);
-            }
+			int statut = connexion.getResponseCode();
+			if (statut == HttpURLConnection.HTTP_NOT_FOUND) return;
+			if (statut != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + statut);
 
-            StringBuilder contenu = new StringBuilder();
-            try (BufferedReader lecteur = new BufferedReader(
-                    new InputStreamReader(connexion.getInputStream(), StandardCharsets.UTF_8))) {
-                String ligne;
-                while ((ligne = lecteur.readLine()) != null) {
-                    contenu.append(ligne);
-                }
-            }
-
-            var versions = CODE_VERSION.matcher(contenu);
-            while (versions.find()) {
-                String version = versions.group();
-                if (versionNombre(version.substring(1)) > 0) {
-                    commandes.newVersion = true;
-                    commandes.nameNewVersion = version;
-                    System.out.println("Nouvelle version disponible : " + version);
-                    return;
-                }
-            }
-        } catch (IOException erreur) {
-            System.err.println("Vérification des mises à jour indisponible : " + erreur.getMessage());
-        } finally {
-            if (connexion != null) {
-                connexion.disconnect();
-            }
-        }
-    }
-
-    /** Renvoie zéro si la version proposée ne dépasse pas la version installée. */
-    public static Integer versionNombre(String versionForge) {
-	    	String[] VersionApplicationSplit = commandes.version.replaceAll("V", "").split("\\.");
-	   	 	String[] VersionForgeSplit = versionForge.split("\\.");
-	    	
-	        boolean newVersion = false;
-	        
-	        if( Integer.valueOf(VersionApplicationSplit[0]) < Integer.valueOf(VersionForgeSplit[0]) ) {
-	        	newVersion=true;
-	        }else if ((Integer.valueOf(VersionApplicationSplit[0])==Integer.valueOf(VersionForgeSplit[0]))
-				&& (Integer.valueOf(VersionApplicationSplit[1]) < Integer.valueOf(VersionForgeSplit[1]))) {
-	        	newVersion=true;
-	        }else if ((Integer.valueOf(VersionApplicationSplit[0])==Integer.valueOf(VersionForgeSplit[0]))
-	    			&& (Integer.valueOf(VersionApplicationSplit[1]) == Integer.valueOf(VersionForgeSplit[1]))
-	    			&& (Integer.valueOf(VersionApplicationSplit[2])<Integer.valueOf(VersionForgeSplit[2])) ){
-	        	newVersion=true;
+			try (InputStream flux = connexion.getInputStream()) {
+				String reponse = new String(flux.readAllBytes(), StandardCharsets.UTF_8);
+				Matcher tag = TAG_VERSION.matcher(reponse);
+				if (tag.find() && versionNombre(tag.group(1)) > 0) {
+					commandes.nameNewVersion = "V" + tag.group(1);
+					commandes.newVersion = true;
+					System.out.println("Nouvelle version disponible : " + commandes.nameNewVersion);
+				}
 			}
-	        
-	        if(newVersion) {
-	        	return Integer.valueOf(VersionForgeSplit[0])*1000000 + Integer.valueOf(VersionForgeSplit[1])*1000 + Integer.valueOf(VersionForgeSplit[2]);
-	        }
-	        
-	        return 0;
-	    }
-	    
-		
-	 
-	 
+		} catch (IOException | NumberFormatException e) {
+			System.err.println("Impossible de vérifier les mises à jour d’AnalyseWriter : " + e.getMessage());
+		} finally {
+			if (connexion != null) connexion.disconnect();
+		}
+	}
+
+	/** Retourne le numéro de version disponible sous forme d'entier s'il est plus récent, sinon zéro. */
+	public static Integer versionNombre(String versionDisponible) {
+		String[] actuelle = commandes.version.replaceFirst("^[vV]", "").split("\\.");
+		String[] disponible = versionDisponible.replaceFirst("^[vV]", "").split("\\.");
+
+		if (actuelle.length != 3 || disponible.length != 3) return 0;
+		for (int i = 0; i < actuelle.length; i++) {
+			int numeroActuel = Integer.parseInt(actuelle[i]);
+			int numeroDisponible = Integer.parseInt(disponible[i]);
+			if (numeroDisponible < numeroActuel) return 0;
+			if (numeroDisponible > numeroActuel) {
+				return Integer.parseInt(disponible[0]) * 1000000
+						+ Integer.parseInt(disponible[1]) * 1000 + Integer.parseInt(disponible[2]);
+			}
+		}
+		return 0;
+	}
 }

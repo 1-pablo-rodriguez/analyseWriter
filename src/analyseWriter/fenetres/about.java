@@ -17,6 +17,7 @@ import javax.swing.SwingUtilities;
 
 import analyseWriter.MEPTL.HTML_licence;
 import analyseWriter.MEPTL.commandes;
+import analyseWriter.OnLineVersions.verificationNewVersion;
 
 public final class about extends JFrame {
 	
@@ -71,11 +72,6 @@ public final class about extends JFrame {
 		lblNewLabelVersion.setBounds(20, 145, 240, 20);
 		contentPane.add(lblNewLabelVersion);
 		
-		JLabel lblNewLabelAnnee = new JLabel("<HTML><B><U>Version  :</U></B>  " + commandes.version + " "+ commandes.branch + "</HTML>");
-		lblNewLabelAnnee.setFont(new Font("Tahoma", Font.PLAIN, 16));
-		lblNewLabelAnnee.setBounds(20, 163, 240, 20);
-		contentPane.add(lblNewLabelAnnee);
-		
 		JLabel lblCredit = new JLabel("<HTML><U>Crédit</U></HTML>");
 		lblCredit.setFont(new Font("Tahoma", Font.BOLD | Font.ITALIC, 14));
 		lblCredit.setBounds(20, 256, 112, 20);
@@ -99,7 +95,7 @@ public final class about extends JFrame {
 		lblLicence.setBounds(305, 249, 187, 35);
 		getContentPane().add(lblLicence);
 		
-		JButton btnNewButton = new JButton("<html><p {text-align: center;}>Les versions <br>du logiciel</p><html>");
+		JButton btnNewButton = new JButton("<html><center>GitHub Releases</center></html>");
 		if(commandes.newVersion) {
 			btnNewButton.setText("<html><p {text-align: center;}>Nouvelle version<br>"+commandes.nameNewVersion +"</p><html>");
 		}
@@ -107,7 +103,7 @@ public final class about extends JFrame {
 		btnNewButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				 try { 
-			         String url = "https://forge.chapril.org/pablo/analyseWriter/releases";
+			         String url = verificationNewVersion.RELEASES_URL;
 			         java.awt.Desktop.getDesktop().browse(java.net.URI.create(url));
 			       }
 			       catch (java.io.IOException e1) {
@@ -131,7 +127,7 @@ public final class about extends JFrame {
 		if(commandes.newVersion) {
 			lblNewVersion.setText("Nouvelle version : " + commandes.nameNewVersion);
 		}
-		lblNewVersion.setBounds(20, 151, 240, 37);
+		lblNewVersion.setBounds(20, 170, 240, 20);
 		getContentPane().add(lblNewVersion);
 		
 		JButton btnLicence = new JButton("Licence");

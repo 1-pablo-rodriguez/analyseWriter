@@ -151,7 +151,7 @@ public final class mainApp extends JFrame {
 			
 			JButton btnNewButton = new JButton(new actAbout());
 			btnNewButton.setText("Verif. version");
-			btnNewButton.setToolTipText("<html>Avez-vous la dernière version ?<br>Visitez la forge du logiciel sur forge.chapril.org</html>");
+			btnNewButton.setToolTipText("<html>Avez-vous la dernière version ?<br>Consultez les versions publiées sur GitHub</html>");
 			btnNewButton.setHorizontalAlignment(SwingConstants.LEFT);
 			btnNewButton.setFont(new Font("Arial", Font.PLAIN, 14));
 			btnNewButton.setIcon(new ImageIcon(mainApp.class.getResource("/resources/apropos.png")));

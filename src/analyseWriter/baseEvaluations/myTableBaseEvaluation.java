@@ -15,6 +15,7 @@ import cXML.node;
  *
  */
 public class myTableBaseEvaluation  extends AbstractTableModel{
+	private List<node> evaluationsAffichees = List.of();
 	private String[][] evaluation = new String[0][6]; 
 	private List<String> columNames = new ArrayList<>(Arrays.asList(new String[] {"Nom de l'évaluation","Date de création","Date de modification","Titre de l'exercice","Propriété personnalisé Sujet","Nom du fichier d'analyse"}));
 	/**
@@ -53,26 +54,28 @@ public class myTableBaseEvaluation  extends AbstractTableModel{
 	}
 
 	
+	public node getEvaluationAffichee(int ligne) {
+		return evaluationsAffichees.get(ligne);
+	}
+
 	public void addOrUpdate() {
-		if (commandes.evaluationsBase == null) {
-			evaluation = new String[0][columNames.size()];
-			fireTableDataChanged();
-			return;
-		}
-		evaluation = new String[commandes.evaluationsBase.getNodes().size()][columNames.size()];
-		for(int i = 0 ; i<commandes.evaluationsBase.getNodes().size();i++) {
+		evaluationsAffichees = commandes.evaluationsBase == null ? List.of()
+				: List.copyOf(commandes.evaluationsBase.getNodes());
+		evaluation = new String[evaluationsAffichees.size()][columNames.size()];
+		for(int i = 0 ; i<evaluationsAffichees.size();i++) {
+			node evaluationAffichee = evaluationsAffichees.get(i);
 			String dateCreation ="";
-			evaluation[i][0] = commandes.evaluationsBase.getNodes().get(i).getAttributs().get("name");
-			if(commandes.evaluationsBase.getNodes().get(i).getAttributs().get("date")!=null) {
-				dateCreation = analyseWriter.calcul.formatDateWriter.DateEnClairFR(  analyseWriter.calcul.formatDateWriter.DateLibreOffice(commandes.evaluationsBase.getNodes().get(i).getAttributs().get("date") ));
+			evaluation[i][0] = evaluationAffichee.getAttributs().get("name");
+			if(evaluationAffichee.getAttributs().get("date")!=null) {
+				dateCreation = analyseWriter.calcul.formatDateWriter.DateEnClairFR(  analyseWriter.calcul.formatDateWriter.DateLibreOffice(evaluationAffichee.getAttributs().get("date") ));
 			}
 			evaluation[i][1] = dateCreation;
-			if(commandes.evaluationsBase.getNodes().get(i).getAttributs().get("dateModification")!=null) {
-				evaluation[i][2] =  analyseWriter.calcul.formatDateWriter.DateEnClairFR(  analyseWriter.calcul.formatDateWriter.DateLibreOffice(commandes.evaluationsBase.getNodes().get(i).getAttributs().get("dateModification") ));
+			if(evaluationAffichee.getAttributs().get("dateModification")!=null) {
+				evaluation[i][2] =  analyseWriter.calcul.formatDateWriter.DateEnClairFR(  analyseWriter.calcul.formatDateWriter.DateLibreOffice(evaluationAffichee.getAttributs().get("dateModification") ));
 			}else {
 				evaluation[i][2] =  dateCreation;
 			}
-			node fichier = commandes.evaluationsBase.getNodes().get(i).retourneFirstEnfantsByName("fichier");
+			node fichier = evaluationAffichee.retourneFirstEnfantsByName("fichier");
 			evaluation[i][3] = fichier.getAttributs().get("titre");
 			evaluation[i][4] = fichier.getAttributs().get("metaSujet");
 			evaluation[i][5] = fichier.getAttributs().get("analysis_filename");

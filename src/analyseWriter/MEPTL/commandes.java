@@ -68,12 +68,12 @@ public class commandes {
 	//*****************************************
 	//**               Version               **
 	//*****************************************
-	public static String version ="V4.5.7"; // La version actuelle
+	public static String version ="V5.0.0"; // La version actuelle
 	public static String versionEvaluation = "";
 	public static String branch = "Origin";
 	public static String Annee ="2026";
 	public static boolean newVersion = false;
-	public static String nameNewVersion = "V4.5.7"; //Le nom de la nouvelle version qui s'affiche dans le bouton de la version disponible.
+	public static String nameNewVersion = "V5.0.0"; //Le nom de la nouvelle version qui s'affiche dans le bouton de la version disponible.
 
 	
 	//***************************************************
