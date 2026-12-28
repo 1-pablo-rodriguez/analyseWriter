@@ -124,6 +124,7 @@ Il contient aussi les propriétés de sécurité et de contrôle des classeurs r
 | Mise en page | Styles et nombre de pages, marges, en-têtes et pieds de page, numéros de page, sauts de page ou de colonne, paragraphes vides. |
 | Objets et références | Tableaux, cadres et images, ancrage et position dans la page, numérotation des chapitres, séquences, table des matières, table des illustrations et bibliographie. |
 |Les paragraphes ou textes conditionnels | Les conditions d'affichage ou de masquage du texte. |
+| Les sections | Les différents paramètres des sections et conditions. |
 | Champs et métadonnées | Champs personnalisés, titre, auteur initial, dernier auteur et propriété personnalisée `Sujet`. |
 
 ### Choisir comment retrouver et comparer un élément
