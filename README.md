@@ -43,11 +43,16 @@ Un même rendu peut être obtenu avec un style de paragraphe, du formatage direc
 
 ```mermaid
 flowchart TD
+
     subgraph P["1. Préparation de l'évaluation"]
         A@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/odt.svg", label: "Document de correction ODT", pos: "b", h: 60, constraint: "on" }
+
         B["Génération du fichier d'analyse XML"]
+
         X@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/xml.svg", label: "Fichier d'analyse XML", pos: "b", h: 60, constraint: "on" }
+
         C["Sélection des critères et attribution des points"]
+
         Z[("Base de données des évaluations")]
 
         A --> B
@@ -58,6 +63,7 @@ flowchart TD
 
     subgraph E["2. Préparation de la liste des étudiants"]
         H@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/csv.svg", label: "Fichier CSV des étudiants", pos: "b", h: 60, constraint: "on" }
+
         N[("Base de données des listes d'étudiants")]
 
         H --> N
@@ -72,19 +78,22 @@ flowchart TD
         F -.-> G
     end
 
- P@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/moodle.svg", label: "Importation dans Moodle", pos: "b", h: 60, constraint: "on" }
- 
-    M@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/dossier.svg", label: "Dossier contenant les classeurs des étudiants", pos: "b", h: 60, constraint: "on" }
+    T@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/moodle.svg", label: "Téléchargement des travaux depuis Moodle", pos: "b", h: 60, constraint: "on" }
+
+    M@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/dossier.svg", label: "Dossier contenant les documents ODT des étudiants", pos: "b", h: 60, constraint: "on" }
 
     Z --> D
     N -.-> D
-    P -.-> M
+    T -.-> M
     M --> D
     C -.-> D
 
     subgraph R["4. Résultats de l'évaluation"]
+
         K@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/zip.svg", label: "Feedbacks HTML dans une archive ZIP", pos: "b", h: 60, constraint: "on" }
+
         I@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/csv.svg", label: "Fichier CSV des notes", pos: "b", h: 60, constraint: "on" }
+
         J["Bilan statistique dans analyseWriter"]
 
         G -.-> K
@@ -104,6 +113,7 @@ flowchart TD
     style R fill:#60431f,stroke:#e0b56c,color:#ffffff,stroke-width:2px
 
     %% Mise en évidence de Moodle
+    style T fill:#7c3c1b,stroke:#f1a66e,color:#ffffff,stroke-width:2px
     style L fill:#7c3c1b,stroke:#f1a66e,color:#ffffff,stroke-width:2px
 
     %% Mise en évidence de la génération du fichier XML
