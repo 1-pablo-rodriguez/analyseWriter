@@ -80,6 +80,7 @@ public class baseDonneesEvaluations extends JFrame {    /**
 	private final JButton btnFusionnerBase = new JButton("<html>Importer des évaluations<br>depuis une autre base</html>");
 	private final JButton btnChargerFichierAnalyse = new JButton("<html>Créer une évaluation à <br>partir d'un fichier d'analyse</html>");
 	private final static JLabel lblCheminVersBase = new JLabel(commandes.PathBaseEvaluations);
+	private final JButton btnDupliquerEvaluation = new JButton("Dupliquer l'évaluation");
 	private final JButton btnMonterEvaluation = new JButton("Monter");
 	private final JButton btnDescendreEvaluation = new JButton("Descendre");
 	private final JButton btnArchiveBase = new JButton("<html>Copie de sauvegarde</html>");
@@ -157,7 +158,7 @@ public baseDonneesEvaluations() {
 	scrollPaneBoutons = new JScrollPane(panelGauche);
 	
 	getContentPane().add(scrollPaneBoutons, BorderLayout.WEST);
-	panelGauche.setLayout(new MigLayout("", "[:300px:400px,fill]", "[53px][][][][20px:n][][][][][30.00][][][][]"));
+	panelGauche.setLayout(new MigLayout("", "[:300px:400px,fill]", "[53px][][][][20px:n][][][][][30.00][][][][][]"));
 	btndefautBaseEvaluation.setToolTipText("Recharge la base de données par défaut.");
 	
 	btndefautBaseEvaluation.setHorizontalAlignment(SwingConstants.LEFT);
@@ -225,6 +226,11 @@ public baseDonneesEvaluations() {
 	
 	
 	btnRenommeFichierAnalyse.setFont(new Font("Tahoma", Font.BOLD, 15));
+	btnDupliquerEvaluation.setIcon(new ImageIcon(getClass().getResource("/resources/copy.png")));
+	btnDupliquerEvaluation.setHorizontalAlignment(SwingConstants.LEFT);
+	btnDupliquerEvaluation.setFont(new Font("Tahoma", Font.BOLD, 15));
+	panelGauche.add(btnDupliquerEvaluation, "cell 0 10,growx,aligny top");
+
 	JPanel panneauOrdre = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
 	btnMonterEvaluation.setIcon(new ImageIcon(getClass().getResource("/resources/upnodemini.png")));
 	btnMonterEvaluation.setToolTipText("Monter l’évaluation sélectionnée d’une ligne dans la base.");
@@ -232,20 +238,20 @@ public baseDonneesEvaluations() {
 	btnDescendreEvaluation.setToolTipText("Descendre l’évaluation sélectionnée d’une ligne dans la base.");
 	panneauOrdre.add(btnMonterEvaluation);
 	panneauOrdre.add(btnDescendreEvaluation);
-	panelGauche.add(panneauOrdre, "cell 0 10,growx");
+	panelGauche.add(panneauOrdre, "cell 0 11,growx");
 
 	btnSupprimeEvaluation.setForeground(new Color(255, 0, 0));
 	btnSupprimeEvaluation.setFont(new Font("Tahoma", Font.BOLD, 15));
 	btnSupprimeEvaluation.setHorizontalAlignment(SwingConstants.LEFT);
 	btnSupprimeEvaluation.setIcon(new ImageIcon(baseDonneesEvaluations.class.getResource("/resources/removeEvaluaton.png")));
-	panelGauche.add(btnSupprimeEvaluation, "cell 0 11,growx,aligny top");
+	panelGauche.add(btnSupprimeEvaluation, "cell 0 12,growx,aligny top");
 	
 	
 	btnFermer.setIcon(new ImageIcon(baseDonneesEvaluations.class.getResource("/resources/quitteEvaluation.png")));
 	btnFermer.setHorizontalAlignment(SwingConstants.LEFT);
 	btnFermer.setFont(new Font("Tahoma", Font.BOLD, 15));
 	
-	panelGauche.add(btnFermer, "cell 0 12,growx,aligny top");
+	panelGauche.add(btnFermer, "cell 0 13,growx,aligny top");
 
 	//*Détection de la ligne sélectionnée
 	table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -298,6 +304,7 @@ public static void selectRow(int indexRow) {
 
 private void actualiserBoutonsOrdre() {
 	int ligne = table.getSelectedRow();
+	btnDupliquerEvaluation.setEnabled(ligne >= 0 && ligne < table.getRowCount());
 	btnMonterEvaluation.setEnabled(ligne > 0);
 	btnDescendreEvaluation.setEnabled(ligne >= 0 && ligne < table.getRowCount() - 1);
 }
@@ -331,6 +338,41 @@ private void deplacerEvaluationSelectionnee(int sens) {
 	}
 }
 
+private void dupliquerEvaluationSelectionnee() {
+	int selection = table.getSelectedRow();
+	if (selection < 0) return;
+	int ligne = table.convertRowIndexToModel(selection);
+	node evaluation = model.getEvaluationAffichee(ligne);
+	String titre = "Dupliquer l’évaluation";
+	try {
+		var base = IndexBaseEvaluation.fichierActif();
+		if (!IndexBaseEvaluation.estIndex(base)) {
+			throw new IOException("Sélectionnez une base indexée pour enregistrer la copie dans son propre fichier XML.");
+		}
+		String original = model.getNameEvaluation(ligne);
+		String nom = (original == null || original.isBlank() ? "Évaluation" : original) + " (copie)";
+		do {
+			nom = (String) JOptionPane.showInputDialog(this, "Nom de la copie", titre,
+					JOptionPane.PLAIN_MESSAGE, null, null, nom);
+			if (nom == null) return;
+			if (nom.isBlank()) {
+				JOptionPane.showMessageDialog(this, "Saisissez un nom pour la copie.", titre, JOptionPane.WARNING_MESSAGE);
+			}
+		} while (nom.isBlank());
+
+		int positionCopie = IndexBaseEvaluation.dupliquer(base, evaluation, nom);
+		if (!new recupeNodeBaseEvaluations().isChargee()) return;
+		model.addOrUpdate();
+		actualiserPositionEvaluationChargee();
+		int ligneCopie = table.convertRowIndexToView(positionCopie);
+		selectRow(ligneCopie);
+		if (ligneCopie >= 0) table.scrollRectToVisible(table.getCellRect(ligneCopie, 0, true));
+	} catch (IOException | InvalidPathException e) {
+		JOptionPane.showMessageDialog(this, "Impossible de dupliquer l’évaluation.\n" + e.getMessage(),
+				titre, JOptionPane.ERROR_MESSAGE);
+	}
+}
+
 private void actualiserPositionEvaluationChargee() {
 	node chargee = commandes.evaluationChargeEnMemoire;
 	if (chargee == null) return;
@@ -355,6 +397,7 @@ public static void ferme() {
 
 
 private void ListenerAction() {
+	btnDupliquerEvaluation.addActionListener(e -> dupliquerEvaluationSelectionnee());
 	btnMonterEvaluation.addActionListener(e -> deplacerEvaluationSelectionnee(-1));
 	btnDescendreEvaluation.addActionListener(e -> deplacerEvaluationSelectionnee(1));
 	

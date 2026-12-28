@@ -60,7 +60,7 @@ public final class IndexBaseEvaluation {
         return Path.of(commandes.PathBaseEvaluations, commandes.NameBaseEvaluations).toAbsolutePath().normalize();
     }
 
-    static boolean estIndex(Path fichier) {
+    public static boolean estIndex(Path fichier) {
         return NOM.equalsIgnoreCase(fichier.getFileName().toString());
     }
 
@@ -184,6 +184,21 @@ public final class IndexBaseEvaluation {
 
     static synchronized node chargerAncienneBase(Path fichier, int numero) throws IOException {
         return lireEvaluation(lireAncienneBase(fichier).get(numero));
+    }
+
+    public static synchronized int dupliquer(Path index, node selection, String nom) throws IOException {
+        if (!estIndex(index)) {
+            throw new IOException("Sélectionnez une base indexée pour enregistrer la copie dans son propre fichier XML.");
+        }
+        if (nom == null || nom.isBlank()) {
+            throw new IOException("Saisissez un nom pour la copie.");
+        }
+        node copie = charger(index, identifiant(selection));
+        copie.getAttributs().remove(ID_CHARGE);
+        copie.getAttributs().remove(INDEX_CHARGE);
+        copie.getAttributs().put("name", nom.strip());
+        enregistrer(index, copie);
+        return 0;
     }
 
     static synchronized Path enregistrer(Path index, node evaluation) throws IOException {
