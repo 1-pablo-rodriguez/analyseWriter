@@ -42,9 +42,9 @@ Un même rendu peut être obtenu avec un style de paragraphe, du formatage direc
 ```mermaid
 flowchart TD
     subgraph P["1. Préparation de l'évaluation"]
-        A@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/odt.svg", label: "Classeur de correction ODS", pos: "b", h: 60, constraint: "on" }
+        A@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/odt.svg", label: "Document de correction ODT", pos: "b", h: 60, constraint: "on" }
         B["Génération du fichier d'analyse XML"]
-        X@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/xml.svg", label: "Fichier d'analyse XML", pos: "b", h: 60, constraint: "on" }
+        X@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/xml.svg", label: "Fichier d'analyse XML", pos: "b", h: 60, constraint: "on" }
         C["Sélection des critères et attribution des points"]
         Z[("Base de données des évaluations")]
 
@@ -55,14 +55,14 @@ flowchart TD
     end
 
     subgraph E["2. Préparation de la liste des étudiants"]
-        H@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/csv.svg", label: "Fichier CSV des étudiants", pos: "b", h: 60, constraint: "on" }
+        H@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/csv.svg", label: "Fichier CSV des étudiants", pos: "b", h: 60, constraint: "on" }
         N[("Base de données des listes d'étudiants")]
 
         H --> N
     end
 
     subgraph Q["3. Correction et notation"]
-        D["Évaluation automatique des classeurs ODS"]
+        D["Évaluation automatique des documents ODT"]
         F["Notation manuelle POINTSPLUS facultative"]
         G["Calcul de la note finale"]
 
@@ -70,7 +70,7 @@ flowchart TD
         F -.-> G
     end
 
-    M@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/dossier.svg", label: "Dossier contenant les classeurs des étudiants", pos: "b", h: 60, constraint: "on" }
+    M@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/dossier.svg", label: "Dossier contenant les classeurs des étudiants", pos: "b", h: 60, constraint: "on" }
 
     Z --> D
     N -.-> D
@@ -78,8 +78,8 @@ flowchart TD
     C -.-> D
 
     subgraph R["4. Résultats de l'évaluation"]
-        K@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/zip.svg", label: "Feedbacks HTML dans une archive ZIP", pos: "b", h: 60, constraint: "on" }
-        I@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/csv.svg", label: "Fichier CSV des notes", pos: "b", h: 60, constraint: "on" }
+        K@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/zip.svg", label: "Feedbacks HTML dans une archive ZIP", pos: "b", h: 60, constraint: "on" }
+        I@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/csv.svg", label: "Fichier CSV des notes", pos: "b", h: 60, constraint: "on" }
         J["Bilan statistique dans analyseWriter"]
 
         G -.-> K
@@ -87,7 +87,7 @@ flowchart TD
         G --> J
     end
 
-    L@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/main/docs/moodle.svg", label: "Importation dans Moodle", pos: "b", h: 60, constraint: "on" }
+    L@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseWriter/4.0.2/docs/moodle.svg", label: "Importation dans Moodle", pos: "b", h: 60, constraint: "on" }
 
     K -.-> L
     I -.-> L
