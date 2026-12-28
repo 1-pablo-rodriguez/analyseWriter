@@ -42,7 +42,7 @@ Un même rendu peut être obtenu avec un style de paragraphe, du formatage direc
 ```mermaid
 flowchart TD
     subgraph P["1. Préparation de l'évaluation"]
-        A@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/ods.svg", label: "Classeur de correction ODS", pos: "b", h: 60, constraint: "on" }
+        A@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/odt.svg", label: "Classeur de correction ODS", pos: "b", h: 60, constraint: "on" }
         B["Génération du fichier d'analyse XML"]
         X@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/xml.svg", label: "Fichier d'analyse XML", pos: "b", h: 60, constraint: "on" }
         C["Sélection des critères et attribution des points"]
