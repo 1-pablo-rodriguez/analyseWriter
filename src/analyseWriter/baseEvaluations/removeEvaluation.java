@@ -23,6 +23,17 @@ import cXML.node;
 public class removeEvaluation {
 
 	public removeEvaluation(node evaluation) {
+		Path index = IndexBaseEvaluation.fichierActif();
+		if (IndexBaseEvaluation.estIndex(index)) {
+			try {
+				Path archive = IndexBaseEvaluation.retirer(index, evaluation);
+				JOptionPane.showMessageDialog(null, "L’évaluation a été retirée de l’index.\nFichier archivé : " + archive);
+			} catch (IOException e) {
+				JOptionPane.showMessageDialog(null, "Impossible de retirer l’évaluation.\n" + e.getMessage(),
+						"Base des évaluations", JOptionPane.ERROR_MESSAGE);
+			}
+			return;
+		}
 		String directoryName = "";
 		
 		

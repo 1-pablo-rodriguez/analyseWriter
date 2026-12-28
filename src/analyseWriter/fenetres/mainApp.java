@@ -91,7 +91,8 @@ public final class mainApp extends JFrame {
 					}
 				}
 			} catch (IOException e) {
-				System.out.println("Problème au moment du charge de la base d'évaluation.");
+				JOptionPane.showMessageDialog(null, "La base n’a pas pu être ouverte.\n" + e.getMessage(),
+						"Base des évaluations", JOptionPane.ERROR_MESSAGE);
 				e.printStackTrace();
 			}
 			

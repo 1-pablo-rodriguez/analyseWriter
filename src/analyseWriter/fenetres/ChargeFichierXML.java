@@ -33,6 +33,11 @@ public class ChargeFichierXML extends JFileChooser {
 
 
 	private static final long serialVersionUID = 1L;
+	private boolean charge;
+
+	public boolean isCharge() {
+		return charge;
+	}
 
 	/**
 	 * Chargement d'un fichier d'analyse.<br>
@@ -152,6 +157,7 @@ public class ChargeFichierXML extends JFileChooser {
 			}else {
 				commandes.initialiseParametresSettingProprietes();
 				commandes.sujet = sujetLoad;
+				charge = true;
 				commandes.sujetSauvegarde = commandes.sujet.clone();
 				commandes.PathFilenameAnalysis =  PathFilenameAnalysis;
 				commandes.nameSujet = nameSujet;

@@ -6,11 +6,11 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
-import java.nio.file.Paths;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Date;
 
-import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 
 import analyseWriter.MEPTL.commandes;
@@ -33,43 +33,12 @@ public class chargeEvaluation {
 	 * Le node commandes.nameSujet en mémoire.<br>
 	 * @param index
 	 */
-	public static void chargeEnMémoireEvaluationSelected(Integer index) {
-		
-		String directoryName = "";
-		File file = null;
-		node evaluation = new node();
-		if(commandes.PathBaseEvaluationDefaut) {
-			directoryName = Paths.get("").toAbsolutePath().toString();
-		}else {
-			directoryName = commandes.PathBaseEvaluations;
+	public static boolean chargeEnMémoireEvaluationSelected(Integer index) {
+		node evaluation = retourneEvaluationSelected(index);
+		if (evaluation == null) {
+			return false;
 		}
-		 
-		if(commandes.os.contains("Win")) {
-			file = new File(directoryName + "\\" + commandes.NameBaseEvaluations);
-		}else {
-			file = new File(directoryName + "/" + commandes.NameBaseEvaluations);
-		}
-			
-		
-		if(file!=null) {
-			BufferedReader br;
-			try {
-				br = new BufferedReader(
-				        new InputStreamReader(
-				            new FileInputStream(file.getAbsoluteFile()), "UTF-8"));
-				String line;
-				StringBuilder targetString = new StringBuilder();
-				while ((line = br.readLine()) != null) {
-					targetString.append(line);
-				}
-				evaluation = evaluation.chargeNodeEvaluationIndex(index,targetString.toString().replace("\t","").replace("\r", "").replace("\n", ""));
-			}catch (Exception e) {
-				JFrame frame = new JFrame("Erreur");
-				JLabel texte = new JLabel("<html><h1>Erreur</h1><p>L'évaluation n'a pas été trouvé dans la base de données.</p></html>");
-				JOptionPane.showMessageDialog(frame, texte);
-			}
-				
-		
+
 		//* Charge le node sujet provisoirement
 		commandes.evaluationChargeEnMemoire = evaluation;
 		commandes.hashCodeEvaluationSave = evaluation.hashCode();
@@ -77,8 +46,8 @@ public class chargeEvaluation {
 		commandes.path = evaluation.getAttributs().get("path"); //Dossier des fichiers des étudiants
 		
 		// Chargement du node sujet depuis la base
-		commandes.nameSujet = evaluation.getAttributs().get("analysis_filename");
 		commandes.sujet = evaluation.retourneFirstEnfantsByName("fichier");
+		commandes.nameSujet = commandes.sujet.getAttributs().get("analysis_filename");
 		commandes.PathFilenameAnalysis = evaluation.getAttributs().get("PathFilenameAnalysis");
 		
 		//** Les paramètres de l'évaluation
@@ -131,102 +100,51 @@ public class chargeEvaluation {
 		
 		//** Remise à zéro de la base dans la mémoire de l'application
 		commandes.evaluationsBase = null;
-	
-		}
-		
+		return true;
 	}
-	
-	
-	
-	public  static node retourneLeNodeEvaluation(String date) {
-		
-		String directoryName = "";
-		File file = null;
-		node evaluation = new node();
-		if(commandes.PathBaseEvaluationDefaut) {
-			directoryName = Paths.get("").toAbsolutePath().toString();
-		}else {
-			directoryName = commandes.PathBaseEvaluations;
-		}
-		 
-		if(commandes.os.contains("Win")) {
-			file = new File(directoryName + "\\" + commandes.NameBaseEvaluations);
-		}else {
-			file = new File(directoryName + "/" + commandes.NameBaseEvaluations);
-		}
-			
-		
-		if(file!=null) {
-			BufferedReader br;
-			try {
-				br = new BufferedReader(
-				        new InputStreamReader(
-				            new FileInputStream(file.getAbsoluteFile()), "UTF-8"));
-				String line;
-				StringBuilder targetString = new StringBuilder();
-				while ((line = br.readLine()) != null) {
-					targetString.append(line);
+
+	public static node retourneLeNodeEvaluation(String date) {
+		try {
+			Path fichier = IndexBaseEvaluation.fichierActif();
+			var lignes = IndexBaseEvaluation.catalogue(fichier).getNodes();
+			for (int i = 0; i < lignes.size(); i++) {
+				if (Objects.equals(date, lignes.get(i).getAttributs().get("date"))) {
+					return charger(fichier, lignes.get(i), i);
 				}
-				String CodeTexte = targetString.toString().replace("\t","").replace("\r", "").replace("\n", "");
-				evaluation = evaluation.chargeNodeEvaluationIndex(null, CodeTexte);
-						
-				return evaluation;
-				
-			}catch (Exception e) {
-				JFrame frame = new JFrame("Erreur");
-				JLabel texte = new JLabel("<html><h1>Erreur</h1><p>L'évaluation n'a pas été trouvé dans la base de données.</p></html>");
-				JOptionPane.showMessageDialog(frame, texte);
 			}
-			
+		} catch (IOException e) {
+			avertir(e);
 		}
-		
-		
 		return null;
 	}
-	
-	
-	/**
-	 * Retourne le node évaluation sélectionné.<br>
-	 * @param index
-	 * @return
-	 */
+
 	public static node retourneEvaluationSelected(Integer index) {
-		String directoryName = "";
-		File file = null;
-		node evaluation = new node();
-		if(commandes.PathBaseEvaluationDefaut) {
-			directoryName = Paths.get("").toAbsolutePath().toString();
-		}else {
-			directoryName = commandes.PathBaseEvaluations;
-		}
-		 
-		if(commandes.os.contains("Win")) {
-			file = new File(directoryName + "\\" + commandes.NameBaseEvaluations);
-		}else {
-			file = new File(directoryName + "/" + commandes.NameBaseEvaluations);
-		}
-		
-		if(file!=null) {
-			BufferedReader br;
-			try {
-				br = new BufferedReader(
-				        new InputStreamReader(
-				            new FileInputStream(file.getAbsoluteFile()), "UTF-8"));
-				String line;
-				StringBuilder targetString = new StringBuilder();
-				while ((line = br.readLine()) != null) {
-					targetString.append(line);
-				}
-				evaluation = evaluation.chargeNodeEvaluationIndex(index,targetString.toString().replace("\t","").replace("\r", "").replace("\n", ""));
-			}catch (Exception e) {
-				JFrame frame = new JFrame("Erreur");
-				JLabel texte = new JLabel("<html><h1>Erreur</h1><p>L'évaluation n'a pas été trouvé dans la base de données.</p></html>");
-				JOptionPane.showMessageDialog(frame, texte);
+		try {
+			Path fichier = IndexBaseEvaluation.fichierActif();
+			var lignes = commandes.evaluationsBase == null ? IndexBaseEvaluation.catalogue(fichier).getNodes()
+					: commandes.evaluationsBase.getNodes();
+			if (index == null || index < 0 || index >= lignes.size()) {
+				throw new IOException("Sélection d’évaluation invalide.");
 			}
+			return charger(fichier, lignes.get(index), index);
+		} catch (IOException e) {
+			avertir(e);
+			return null;
 		}
-		return evaluation;
 	}
-	
+
+	private static node charger(Path fichier, node ligne, int numero) throws IOException {
+		if (IndexBaseEvaluation.estIndex(fichier)) {
+			return IndexBaseEvaluation.charger(fichier, IndexBaseEvaluation.identifiant(ligne));
+		}
+		return IndexBaseEvaluation.chargerAncienneBase(fichier, numero);
+	}
+
+	private static void avertir(IOException e) {
+		JOptionPane.showMessageDialog(null, "Impossible de charger l’évaluation.\n" + e.getMessage(),
+				"Base des évaluations", JOptionPane.ERROR_MESSAGE);
+	}
+
 	/**
 	 * Charge le fichier d'analyse de l'évaluation.<br>
 	 * @param file

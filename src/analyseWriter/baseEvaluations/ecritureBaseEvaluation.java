@@ -27,12 +27,34 @@ import cXML.node;
  *
  */
 public class ecritureBaseEvaluation {
+	private boolean enregistree;
+
+	public boolean isEnregistree() {
+		return enregistree;
+	}
 	
 	/**
 	 * Ecriture d'une évaluation
 	 * @param evaluation
 	 */
 	public ecritureBaseEvaluation(node evaluation) {
+		Path index = IndexBaseEvaluation.fichierActif();
+		if (IndexBaseEvaluation.estIndex(index)) {
+			try {
+				Path fichier = IndexBaseEvaluation.enregistrer(index, evaluation);
+				enregistree = true;
+				JOptionPane.showMessageDialog(null, "L’évaluation a été enregistrée.\n" + fichier);
+			} catch (IOException e) {
+				JOptionPane.showMessageDialog(null, "Impossible d’enregistrer l’évaluation.\n" + e.getMessage(),
+						"Base des évaluations", JOptionPane.ERROR_MESSAGE);
+			}
+			return;
+		}
+		if (evaluation.getAttributs().get(IndexBaseEvaluation.ID_CHARGE) != null) {
+			JOptionPane.showMessageDialog(null, "Cette évaluation a été chargée depuis une autre base.",
+					"Base des évaluations", JOptionPane.ERROR_MESSAGE);
+			return;
+		}
 		String directoryName = "";
 	
 			
@@ -103,6 +125,7 @@ public class ecritureBaseEvaluation {
 						BufferedWriter  fichier = Files.newBufferedWriter(outputFilePath, StandardCharsets.UTF_8);
 						fichier.write(XMLBase);
 						fichier.close();
+						enregistree = true;
 						
 						JFrame frame = new JFrame();
 						JLabel texte = new JLabel("<html><h1>Enregistrement réussi</h1><p>L'évaluation <b>"+evaluation.getAttributs().get("name")+ "</b> a été enregistrée dans la base de données.</p>"

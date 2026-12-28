@@ -5,6 +5,8 @@
 /launch4j.log
 /jpackage.log
 /base_evaluations*.xml
+/indexBaseEvaluation.xml
+/base/
 /base_listes_etudiants*.xml
 /archive des bases*.zip
 /saveExport.xml

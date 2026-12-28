@@ -40,7 +40,7 @@ public class commandes {
 	/** Base de données par défaut qui se trouve dans le même dossier que l'application */
 	public static boolean PathBaseEvaluationDefaut = true; //Flag si ce n'est pas le chemin par défaut vers la base de données
 	/** Nom du fichier de la base de données des évaluation*/
-	public static String NameBaseEvaluations="base_evaluations_analyseWriter.xml"; //Nom par défaut de la base de données
+	public static String NameBaseEvaluations=analyseWriter.baseEvaluations.IndexBaseEvaluation.NOM; //Nom par défaut de la base de données
 	/** Nom de l'évaluation chargée en mémoire */
 	public static String NameEvaluationCharger = "";
 	/** Index dans la table de l'évaluation chargée en mémoire */

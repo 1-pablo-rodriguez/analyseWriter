@@ -31,17 +31,15 @@ public class actSaveEvaluation extends AbstractAction{
 	public void actionPerformed(ActionEvent e) {
 
 		if(!commandes.sujet.isVide()) {
-			if(commandes.IndexEvaluationCharger!=-1) {
+			if(commandes.evaluationChargeEnMemoire != null && commandes.IndexEvaluationCharger != -1) {
 				new creerNouvelleEvaluation(commandes.evaluationChargeEnMemoire);
 				new recupeNodeBaseEvaluations();
 			}else {
 				// n'a pas été chargé depuis la base de données.
 				String name = "Nouvelle évaluation";
 				name = JOptionPane.showInputDialog(null,"Donner un nom à cette évaluation ?",name);
-				if(!name.isBlank()) {
-					new creerNouvelleEvaluation(new node(), name, false,false);
-					commandes.IndexEvaluationCharger=0;
-					commandes.NameEvaluationCharger=name;
+				if(name != null && !name.isBlank()) {
+					new creerNouvelleEvaluation(new node(), name, false, false);
 					new recupeNodeBaseEvaluations();
 				}else {
 					JOptionPane.showMessageDialog(null,"L'évaluation encours n'a pas été enregistrée\ndans la base des évaluations.");

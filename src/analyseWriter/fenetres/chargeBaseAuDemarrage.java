@@ -23,6 +23,7 @@ import javax.swing.event.ListSelectionListener;
 
 import analyseWriter.MEPTL.commandes;
 import analyseWriter.action.actOpenBaseEvaluation;
+import analyseWriter.baseEvaluations.IndexBaseEvaluation;
 import analyseWriter.baseEvaluations.chargeEvaluation;
 import analyseWriter.baseEvaluations.myTableBaseEvaluation;
 import net.miginfocom.swing.MigLayout;
@@ -41,7 +42,7 @@ public class chargeBaseAuDemarrage extends JFrame {
 	private final JButton btnCheminVersBaseDonnees = new JButton("<html>Travailler avec une autre base<br>d'évaluation</html>");
 	private final JPanel panelGauche = new JPanel();
 	private final JPanel panelDroite = new JPanel();
-	private final JLabel label = new JLabel(commandes.PathBaseEvaluations);
+	private final JLabel label = new JLabel(IndexBaseEvaluation.fichierActif().toString());
 	
 	public chargeBaseAuDemarrage() {
 	    setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
@@ -146,7 +147,7 @@ private void ListenerAction() {
 					if(lsm!=null) {
 						 if (!lsm.isSelectionEmpty()) {
 							 indexSelect = lsm.getMinSelectionIndex();
-							 chargeEvaluation.chargeEnMémoireEvaluationSelected(indexSelect);
+							 if (!chargeEvaluation.chargeEnMémoireEvaluationSelected(indexSelect)) return;
 							 commandes.IndexEvaluationCharger = indexSelect;
 							 evaluate.getInstance();
 							 dispose();
@@ -166,9 +167,9 @@ private void ListenerAction() {
 			new ChargePathBaseEvaluation(false);
 			if(!ChargePathBaseEvaluation.isErreurLecture()) {
 				new actOpenBaseEvaluation();
-				label.setText(commandes.PathBaseEvaluations);
+				label.setText(IndexBaseEvaluation.fichierActif().toString());
 				model.addOrUpdate();
-				table = new JTable(model);
+				table.setModel(model);
 				revalidate();
 			}
 		}

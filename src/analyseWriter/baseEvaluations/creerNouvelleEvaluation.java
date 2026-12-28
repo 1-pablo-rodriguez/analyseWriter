@@ -12,6 +12,11 @@ public class creerNouvelleEvaluation {
 	
 	boolean majBase = false;
 	boolean importation = false;
+	private boolean enregistree;
+
+	public boolean isEnregistree() {
+		return enregistree;
+	}
 
 	
 	/**
@@ -57,8 +62,7 @@ public class creerNouvelleEvaluation {
 				//nouvelle évaluation
 				evaluation.getAttributs().put("date", analyseWriter.calcul.formatDateWriter.DateLibreOffice(aujourdhui));
 				evaluation.getAttributs().put("dateModification", analyseWriter.calcul.formatDateWriter.DateLibreOffice(aujourdhui));
-				evaluation.getNodes().add(commandes.sujet);
-				commandes.evaluationChargeEnMemoire = evaluation;
+				evaluation.addNode(commandes.sujet);
 			}else {
 				//Mise à jour
 				if(!importation) evaluation.getAttributs().put("dateModification", analyseWriter.calcul.formatDateWriter.DateLibreOffice(aujourdhui));
@@ -70,8 +74,8 @@ public class creerNouvelleEvaluation {
 		// informations de l'évaluation en création ou MAJ
 		evaluation.getAttributs().put("version", commandes.version);
 		evaluation.getAttributs().put("name", nameEvaluation);
-		evaluation.getAttributs().put("PathFilenameAnalysis", commandes.PathFilenameAnalysis);
-		evaluation.getAttributs().put("path",  commandes.path);
+		evaluation.getAttributs().put("PathFilenameAnalysis", commandes.PathFilenameAnalysis == null ? "" : commandes.PathFilenameAnalysis);
+		evaluation.getAttributs().put("path", commandes.path == null ? "" : commandes.path);
 		evaluation.getAttributs().put("fichierStudentMoodle", String.valueOf(commandes.fichierStudentMoodle));
 		evaluation.getAttributs().put("sansFeeback", String.valueOf(commandes.sansFeeback) );
 		evaluation.getAttributs().put("noDetail", String.valueOf(commandes.noDetail) );
@@ -105,17 +109,16 @@ public class creerNouvelleEvaluation {
 			nodeSetting.retourneFirstEnfantsByName("fileCSV").getNodes().clear();
 		}
 		
-		//Création d'une évaluation
-		if(!majBase) {
-			if(commandes.evaluationsBase!=null) {
-				commandes.evaluationsBase.getNodes().add(0, evaluation);
-				commandes.IndexEvaluationCharger=0;
+		enregistree = new ecritureBaseEvaluation(evaluation).isEnregistree();
+		if (enregistree) {
+			if (!majBase && !importation) {
+				commandes.evaluationChargeEnMemoire = evaluation;
+				commandes.IndexEvaluationCharger = 0;
 			}
+			commandes.NameEvaluationCharger = nameEvaluation;
+			commandes.hashCodeEvaluationSave = evaluation.hashCode();
 		}
-		
-		new ecritureBaseEvaluation(evaluation);
-		commandes.hashCodeEvaluationSave = evaluation.hashCode();
-		
+
 		return evaluation;
 	}
 	

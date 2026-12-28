@@ -33,7 +33,12 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableColumnModel;
 
 import analyseWriter.MEPTL.commandes;
+import analyseWriter.baseEvaluations.IndexBaseEvaluation;
 import analyseWriter.baseEvaluations.chargeEvaluation;
+import analyseWriter.baseEvaluations.ecritureBaseEvaluation;
+import analyseWriter.calcul.formatDateWriter;
+import java.text.ParseException;
+import java.util.Date;
 import analyseWriter.baseEvaluations.creerNouvelleEvaluation;
 import analyseWriter.baseEvaluations.myTableBaseEvaluation;
 import analyseWriter.baseEvaluations.recupeNodeBaseEvaluations;
@@ -94,7 +99,7 @@ public baseDonneesEvaluations() {
 	
 	
 	model.addOrUpdate();
-	table = new JTable(model);
+	table.setModel(model);
 	table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
 	TableColumnModel columnModel = table.getColumnModel();
      columnModel.getColumn(0).setPreferredWidth(300);
@@ -265,16 +270,14 @@ public static baseDonneesEvaluations getInstance() {
     	selectRow(commandes.IndexEvaluationCharger);
     }
     isDispose=false;
-    if(commandes.PathBaseEvaluationDefaut) {
-    	 lblCheminVersBase.setText(commandes.PathBaseEvaluations);
-    }else {
-    	 lblCheminVersBase.setText(commandes.PathBaseEvaluations+"/"+commandes.NameBaseEvaluations);
-    }
+    lblCheminVersBase.setText(IndexBaseEvaluation.fichierActif().toString());
     return instance;
 }
 
 public static void selectRow(int indexRow) {
-	table.setRowSelectionInterval(indexRow, indexRow);
+	if (indexRow >= 0 && indexRow < table.getRowCount()) {
+		table.setRowSelectionInterval(indexRow, indexRow);
+	}
 }
 
 
@@ -314,10 +317,10 @@ private void ListenerAction() {
 			if(Files.isReadable(Paths.get(""))) {
 				if(commandes.evaluationsBase!=null) {
 					try {
-						String nameFile = Run.AddBaseToZip(Run.ecritureNode(commandes.evaluationsBase, 0));
+						String nameFile = Run.AddBaseToZip(IndexBaseEvaluation.contenuPourArchive(IndexBaseEvaluation.fichierActif()));
 						JOptionPane.showMessageDialog(null, "La base des évaluations a été sauvegardée dans \"Archive des bases.zip\"\nSous le nom " + nameFile );
-					} catch (ZipException e1) {
-						e1.printStackTrace();
+					} catch (IOException | ZipException e1) {
+						JOptionPane.showMessageDialog(null, "La sauvegarde de la base a échoué.\n" + e1.getMessage());
 					}
 				}
 			}else {
@@ -406,19 +409,19 @@ private void ListenerAction() {
 	 */
 	btnChargerFichierAnalyse.addActionListener(new ActionListener() {
 		public void actionPerformed(ActionEvent e) {
-			new ChargeFichierXML();
+			ChargeFichierXML chargement = new ChargeFichierXML();
+			if (!chargement.isCharge()) return;
 			
 			//Encapsulation du node d'analyse fichier dans un node evaluation.
 			node evaluation = new node();
 			evaluation.setNomElt("evaluation");
 			String name = "Nouvelle évaluation";
-			evaluation.getNodes().add(commandes.sujet);
-			
+
 			name = JOptionPane.showInputDialog(null,"Donner un nom à cette évaluation ?",name);
 		 	 
 			if(name!=null) {
 				if(!name.isBlank()) {	
-					evaluation.getNodes().add(commandes.sujet);
+
 					new creerNouvelleEvaluation(evaluation,name,false,false);
 					new recupeNodeBaseEvaluations();
 					model.addOrUpdate();
@@ -440,6 +443,7 @@ private void ListenerAction() {
 		public void actionPerformed(ActionEvent e) {
 			new ChargePathBaseEvaluation(true);
 			if(!ChargePathBaseEvaluation.isErreurLecture()) {
+				lblCheminVersBase.setText(IndexBaseEvaluation.fichierActif().toString());
 				new trierParDateDecroissanteLaBase();
 				model.addOrUpdate();
 				table.setModel(model);
@@ -469,13 +473,9 @@ private void ListenerAction() {
 				if(commandes.evaluationsBase!=null) {
 					baseDonneesEvaluations.getInstance();
 				}
-				if(commandes.PathBaseEvaluationDefaut) {
-			    	 lblCheminVersBase.setText(commandes.PathBaseEvaluations);
-			    }else {
-			    	 lblCheminVersBase.setText(commandes.PathBaseEvaluations+"/"+commandes.NameBaseEvaluations);
-			    }
+				lblCheminVersBase.setText(IndexBaseEvaluation.fichierActif().toString());
 				model.addOrUpdate();
-				table = new JTable(model);
+				table.setModel(model);
 			}
 		}
 	});
@@ -487,16 +487,12 @@ private void ListenerAction() {
 		public void actionPerformed(ActionEvent e) {
 			if(Files.isReadable(Paths.get(""))) {
 				commandes.PathBaseEvaluations = Paths.get("").toAbsolutePath().toString();
-				commandes.NameBaseEvaluations = "base_evaluations_analyseWriter.xml";
+				commandes.NameBaseEvaluations = IndexBaseEvaluation.NOM;
 				commandes.PathBaseEvaluationDefaut = true;
 				new recupeNodeBaseEvaluations();
-				 if(commandes.PathBaseEvaluationDefaut) {
-			    	 lblCheminVersBase.setText(commandes.PathBaseEvaluations);
-			    }else {
-			    	 lblCheminVersBase.setText(commandes.PathBaseEvaluations+"/"+commandes.NameBaseEvaluations);
-			    }
+				 lblCheminVersBase.setText(IndexBaseEvaluation.fichierActif().toString());
 				model.addOrUpdate();
-				table = new JTable(model);
+				table.setModel(model);
 			}else {
 				JFrame frame = new JFrame();
 				JLabel texte = new JLabel("<html><h1>Problème avec la lecture de la base de données</h1>"
@@ -518,7 +514,7 @@ private void ListenerAction() {
 					if(lsm!=null) {
 						 if (!lsm.isSelectionEmpty()) {
 							 indexSelect = lsm.getMinSelectionIndex();
-							 chargeEvaluation.chargeEnMémoireEvaluationSelected(indexSelect);
+							 if (!chargeEvaluation.chargeEnMémoireEvaluationSelected(indexSelect)) return;
 							 commandes.IndexEvaluationCharger = indexSelect;
 							 if(!create.isDispose) {
 								 create.getInstance();
@@ -574,8 +570,8 @@ private void ListenerAction() {
 						}
 					}
 				}
+				new recupeNodeBaseEvaluations();
 				new trierParDateDecroissanteLaBase();
-				new recupeNodeBaseEvaluations();			
 				model.addOrUpdate();
 				table.setModel(model);
 				selectRow(commandes.IndexEvaluationCharger);
@@ -594,6 +590,7 @@ private void ListenerAction() {
 								indexSelect = lsm.getMinSelectionIndex();
 								
 								node evaluation = chargeEvaluation.retourneEvaluationSelected(indexSelect);
+								if (evaluation == null) return;
 								new removeEvaluation(evaluation);
 								
 								new recupeNodeBaseEvaluations();
@@ -614,6 +611,7 @@ private void ListenerAction() {
 //				indexSelect = lsm.getMinSelectionIndex();
 				
 				node evaluation = chargeEvaluation.retourneEvaluationSelected(indexSelect);
+				if (evaluation == null) return;
 				
 				String nomFichierAnalyse = "";
 				if(evaluation.retourneFirstEnfantsByName("fichier").getAttributs().get("analysis_filename")!=null) {
@@ -640,7 +638,7 @@ private void ListenerAction() {
 						     evaluation.getAttributs().put("analysis_filename", nomFichierAnalyse);
 							
 						     
-						     new creerNouvelleEvaluation(evaluation);
+						     if (!enregistrerRenommage(evaluation)) return;
 						     
 						     new recupeNodeBaseEvaluations();
 						     
@@ -662,17 +660,18 @@ private void ListenerAction() {
 			if(lsm!=null)if (!lsm.isSelectionEmpty()) {
 				indexSelect = lsm.getMinSelectionIndex();
 				node evaluation = chargeEvaluation.retourneEvaluationSelected(indexSelect);
+				if (evaluation == null) return;
 				String nomEvaluation = "";
 				if(evaluation.getAttributs().get("name")!=null) {
 					nomEvaluation = evaluation.getAttributs().get("name");
 				}			
 				nomEvaluation = JOptionPane.showInputDialog(null,"Renommer cette évaluation ?",nomEvaluation);
-				if(!nomEvaluation.isBlank()) {		
+				if(nomEvaluation != null && !nomEvaluation.isBlank()) {
 					evaluation.getAttributs().put("name",nomEvaluation);
-					new creerNouvelleEvaluation(evaluation);
+					if (!enregistrerRenommage(evaluation)) return;
 					new recupeNodeBaseEvaluations();
 					model.addOrUpdate();
-					table = new JTable(model);
+					table.setModel(model);
 				}
 			}
 		}
@@ -681,4 +680,13 @@ private void ListenerAction() {
 }
 
 
+	private boolean enregistrerRenommage(node evaluation) {
+		try {
+			evaluation.getAttributs().put("dateModification", formatDateWriter.DateLibreOffice(new Date()));
+			return new ecritureBaseEvaluation(evaluation).isEnregistree();
+		} catch (ParseException e) {
+			JOptionPane.showMessageDialog(this, "La date de modification n’a pas pu être enregistrée.");
+			return false;
+		}
+	}
 }

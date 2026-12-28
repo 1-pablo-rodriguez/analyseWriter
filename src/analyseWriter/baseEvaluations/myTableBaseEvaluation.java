@@ -54,6 +54,11 @@ public class myTableBaseEvaluation  extends AbstractTableModel{
 
 	
 	public void addOrUpdate() {
+		if (commandes.evaluationsBase == null) {
+			evaluation = new String[0][columNames.size()];
+			fireTableDataChanged();
+			return;
+		}
 		evaluation = new String[commandes.evaluationsBase.getNodes().size()][columNames.size()];
 		for(int i = 0 ; i<commandes.evaluationsBase.getNodes().size();i++) {
 			String dateCreation ="";
@@ -72,7 +77,7 @@ public class myTableBaseEvaluation  extends AbstractTableModel{
 			evaluation[i][4] = fichier.getAttributs().get("metaSujet");
 			evaluation[i][5] = fichier.getAttributs().get("analysis_filename");
 		}
-		fireTableRowsInserted(0, commandes.evaluationsBase.getNodes().size()-1);
+		fireTableDataChanged();
     }
 
 
