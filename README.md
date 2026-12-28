@@ -36,42 +36,82 @@ Un même rendu peut être obtenu avec un style de paragraphe, du formatage direc
 
 À la première utilisation, la base locale est vide. Créez une évaluation depuis un document de référence ou importez un fichier d’analyse XML existant.
 
-### Parcours d’une évaluation
+### Parcours d'une évaluation
+
 
 ```mermaid
 flowchart TD
-    subgraph P["Préparation de l’évaluation"]
-        ODT["Document de référence ODT"] --> XML["Génération du fichier d’analyse XML"]
-        XML --> C["Critères, points et propriétés"]
-        C --> BASE[("Base des évaluations")]
+    subgraph P["1. Préparation de l'évaluation"]
+        A@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/ods.svg", label: "Classeur de correction ODS", pos: "b", h: 60, constraint: "on" }
+        B["Génération du fichier d'analyse XML"]
+        X@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/xml.svg", label: "Fichier d'analyse XML", pos: "b", h: 60, constraint: "on" }
+        C["Sélection des critères et attribution des points"]
+        Z[("Base de données des évaluations")]
+
+        A --> B
+        B --> X
+        X --> C
+        C --> Z
     end
 
-    subgraph E["Correction"]
-        REMISES["Dossier des remises ODT"] --> CORRECTION["Évaluation automatique"]
-        CORRECTION --> NOTE["Calcul de la note"]
+    subgraph E["2. Préparation de la liste des étudiants"]
+        H@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/csv.svg", label: "Fichier CSV des étudiants", pos: "b", h: 60, constraint: "on" }
+        N[("Base de données des listes d'étudiants")]
+
+        H --> N
     end
 
-    BASE --> CORRECTION
-    C -.-> CORRECTION
-    LISTE["Liste des étudiants issue d’un CSV"] -.-> CORRECTION
+    subgraph Q["3. Correction et notation"]
+        D["Évaluation automatique des classeurs ODS"]
+        F["Notation manuelle POINTSPLUS facultative"]
+        G["Calcul de la note finale"]
 
-    subgraph R["Restitution"]
-        NOTE --> BILAN["Résultats dans AnalyseWriter"]
-        NOTE -.-> HTML["Feedbacks individuels HTML"]
-        HTML -.-> ZIP["Archive ZIP des feedbacks"]
-        NOTE -.-> CSV["Fichier CSV des notes"]
+        D --> G
+        F -.-> G
     end
 
-    ZIP -.-> MOODLE["Importation dans Moodle"]
-    CSV -.-> MOODLE
+    M@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/dossier.svg", label: "Dossier contenant les classeurs des étudiants", pos: "b", h: 60, constraint: "on" }
 
+    Z --> D
+    N -.-> D
+    M --> D
+    C -.-> D
+
+    subgraph R["4. Résultats de l'évaluation"]
+        K@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/zip.svg", label: "Feedbacks HTML dans une archive ZIP", pos: "b", h: 60, constraint: "on" }
+        I@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/csv.svg", label: "Fichier CSV des notes", pos: "b", h: 60, constraint: "on" }
+        J["Bilan statistique dans AnalyseCalc"]
+
+        G -.-> K
+        G --> I
+        G --> J
+    end
+
+    L@{ img: "https://raw.githubusercontent.com/1-pablo-rodriguez/analyseCalc/main/docs/moodle.svg", label: "Importation dans Moodle", pos: "b", h: 60, constraint: "on" }
+
+    K -.-> L
+    I -.-> L
+
+    %% Couleurs des différentes phases
     style P fill:#233e63,stroke:#80a9de,color:#ffffff,stroke-width:2px
-    style E fill:#254c3c,stroke:#80bb94,color:#ffffff,stroke-width:2px
+    style E fill:#49355f,stroke:#b79cdb,color:#ffffff,stroke-width:2px
+    style Q fill:#254c3c,stroke:#80bb94,color:#ffffff,stroke-width:2px
     style R fill:#60431f,stroke:#e0b56c,color:#ffffff,stroke-width:2px
-    style MOODLE fill:#49355f,stroke:#b79cdb,color:#ffffff,stroke-width:2px
+
+    %% Mise en évidence de Moodle
+    style L fill:#7c3c1b,stroke:#f1a66e,color:#ffffff,stroke-width:2px
+
+    %% Mise en évidence de la génération du fichier XML
+    style B fill:#ffd166,stroke:#e69500,color:#302000,stroke-width:3px,font-weight:bold
 ```
 
-Les flèches en pointillé indiquent les actions facultatives, dont la correction depuis un fichier d’analyse chargé directement, sans passer par la base.
+Les flèches en pointillé indiquent les commandes facultatives.
+
+Le fichier d'analyse définit ce qui est évalué et le nombre de points attribué à chaque critère. Il peut être réutilisé d'une année à l'autre ou adapté à un autre exercice. Le fichier writer de correction sert à construire ce fichier, puis les fichiers writer rendus par les étudiants sont comparés aux critères définis.
+
+Le fichier d'analyse permet également de personnaliser le feedback grâce aux nœuds de communication, qui peuvent contenir des explications, des illustrations et des captures d'écran. Des titres peuvent être associés aux différentes parties de l'évaluation (feuilles, lignes, cellules, etc.) afin de structurer les résultats présentés à l'étudiant.
+
+Il contient aussi les propriétés de sécurité et de contrôle des classeurs remis, notamment la présence du suivi des modifications, l'auteur initial du fichier, la date de création, la date minimale des modifications et la durée minimale d'édition. L'enseignant configure ces contrôles selon les conditions de l'évaluation.
 
 ## Ce qui peut être évalué
 
