@@ -155,6 +155,8 @@ Avec 75 % de réussite et un barème sur 20, le coefficient 1 donne **15 / 20**,
 
 Le feedback individuel peut présenter la note, les points et la réussite par partie ou par page, ainsi que le détail des critères réussis et des erreurs. L’enseignant peut organiser le rapport avec un sommaire, des titres, des informations et des séparations. Il peut aussi associer au sujet un commentaire et des liens vers la consigne ou une aide.
 
+![Exemple de feedback AnalyseWriter anonymisé avec des notes fictives](docs/feedback%20analyseWriter.png)
+
 La fenêtre d’évaluation permet de choisir ce qui sera généré et affiché. Les remises peuvent être placées directement dans un dossier ou dans des sous-dossiers nominatifs, notamment ceux d’un export Moodle.
 
 - **Feedback HTML** à distribuer individuellement, avec note et détails configurables.
