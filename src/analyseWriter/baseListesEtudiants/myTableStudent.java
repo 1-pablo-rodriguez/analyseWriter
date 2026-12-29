@@ -51,55 +51,33 @@ public class myTableStudent extends AbstractTableModel{
 	}
 	
 	public void addOrUpdate() {
-		if(commandes.nodeCSV==null) {
-			listes = new String[0][columNames.size()];
-			fireTableRowsInserted(0, 0);
-			return;
-		}
-		if(!commandes.nodeCSV.isVide()) {
-		String name = commandes.nodeCSV.getAttributs().get("name");
-		String firstname = commandes.nodeCSV.getAttributs().get("firstname");
-		String id = commandes.nodeCSV.getAttributs().get("id");
-		String email = commandes.nodeCSV.getAttributs().get("email");
-		
-		node nodeImport = commandes.sujet.retourneFirstEnfantsByName("import_moodle");
-		
-		if(name==null) name = nodeImport.getAttributs().get("name");
-		if(firstname==null) firstname = nodeImport.getAttributs().get("firstname");
-		if(id==null) id = nodeImport.getAttributs().get("id");
-		if(email==null) email = nodeImport.getAttributs().get("email");
-		
-		listes = new String[commandes.nodeCSV.getNodes().size()][columNames.size()];
-			for(int i = 0 ; i<commandes.nodeCSV.getNodes().size();i++) {
-				if(commandes.nodeCSV.getNodes().get(i).getAttributs().get(name)!=null &&
-						 commandes.nodeCSV.getNodes().get(i).getAttributs().get(firstname)!=null &&
-						 commandes.nodeCSV.getNodes().get(i).getAttributs().get(id)!=null &&
-						 commandes.nodeCSV.getNodes().get(i).getAttributs().get(email)!=null) {
-					listes[i][0] = commandes.nodeCSV.getNodes().get(i).getAttributs().get(name);
-					listes[i][1] = commandes.nodeCSV.getNodes().get(i).getAttributs().get(firstname);
-					listes[i][2] = commandes.nodeCSV.getNodes().get(i).getAttributs().get(id);
-					listes[i][3] = commandes.nodeCSV.getNodes().get(i).getAttributs().get(email);
+		node liste = commandes.nodeCSV;
+		int nombre = liste == null ? 0 : liste.getNodes().size();
+		listes = new String[nombre][columNames.size()];
+		if (liste != null) {
+			node csv = commandes.sujet == null ? null : commandes.sujet.retourneFirstEnfantsByName("csv");
+			node importMoodle = csv == null ? null : csv.retourneFirstEnfantsByName("import_moodle");
+			String[] roles = {"name", "firstname", "id", "email"};
+			String[] defauts = {commandes.defaut_nameStudent, commandes.defaut_firstnameStudent,
+					commandes.defaut_nameid, commandes.defaut_nameemail};
+			for (int colonne = 0; colonne < roles.length; colonne++) {
+				String champ = IndexBaseEtudiants.valeurAttribut(liste, roles[colonne],
+						IndexBaseEtudiants.valeurAttribut(importMoodle, roles[colonne], defauts[colonne]));
+				for (int ligne = 0; ligne < nombre; ligne++) {
+					String valeur = liste.getNodes().get(ligne).getAttributs().get(champ);
+					listes[ligne][colonne] = IndexBaseEtudiants.decoderAttribut(valeur);
 				}
 			}
-			fireTableRowsInserted(0, commandes.nodeCSV.getNodes().size()-1);
-		}else {
-			listes = new String[0][columNames.size()];
-			fireTableRowsInserted(0, 0);
 		}
+		fireTableDataChanged();
 	}
 
 	public void removeRow(int row) {
-        if (row >= 0 && row < commandes.nodeCSV.getNodes().size()) {
-        	commandes.nodeCSV.getNodes().remove(row);
-            fireTableRowsDeleted(row, row);
-        }
+		node liste = commandes.nodeCSV;
+		if (liste == null || row < 0 || row >= liste.getNodes().size()) return;
+		node retire = liste.getNodes().remove(row);
+		new ecritureBaseListesEtudiants(liste);
+		if (ecritureBaseListesEtudiants.isErreur()) liste.getNodes().add(row, retire);
+		addOrUpdate();
 	}
-	
-	public void addStudent(node newStudent) {
-		if(commandes.nodeCSV!=null) {
-			commandes.nodeCSV.getNodes().add(newStudent);
-		}
-	}
-	
-	
 }

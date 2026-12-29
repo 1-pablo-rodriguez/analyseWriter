@@ -20,13 +20,12 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableColumnModel;
 
 import analyseWriter.MEPTL.commandes;
 import analyseWriter.baseEvaluations.AssociationListeEtudiants;
 import analyseWriter.baseListesEtudiants.EmailValidator;
+import analyseWriter.baseListesEtudiants.IndexBaseEtudiants;
 import analyseWriter.baseListesEtudiants.chargeListeEtudiants;
 import analyseWriter.baseListesEtudiants.ecritureBaseListesEtudiants;
 import analyseWriter.baseListesEtudiants.idValidator;
@@ -54,9 +53,6 @@ public class baseDonneesListesEtudiants extends JFrame{
     static JLabel lblNomListe = new JLabel("Pas de liste sélectionnée.");
 	JScrollPane scrollPaneTable = new JScrollPane();
 	JScrollPane scrollPaneBoutons = new JScrollPane();
-	private static int  indexSelect=-1;
-	static ListSelectionModel lsm = null;
-	static ListSelectionModel rowSMTable = null;
 	
 	public baseDonneesListesEtudiants() {
 		super();
@@ -106,7 +102,6 @@ public class baseDonneesListesEtudiants extends JFrame{
 	 	
 	 	//*Détection de la ligne sélectionnée
 		table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-	    rowSMTable = table.getSelectionModel();
 	    
 	    // Ajout du label d'instruction
         JPanel panelCentre = new JPanel();
@@ -129,7 +124,7 @@ public class baseDonneesListesEtudiants extends JFrame{
 	    panelGauche.add(lblNomListe, "cell 0 0");
 	    if(commandes.nodeCSV!=null) if(!commandes.nodeCSV.isVide()) {
 	    	if(commandes.nodeCSV.getAttributs().get("nameListStudent")!=null) {
-	    		lblNomListe.setText("Liste : " + commandes.nodeCSV.getAttributs().get("nameListStudent"));
+                lblNomListe.setText("Liste : " + IndexBaseEtudiants.decoderAttribut(commandes.nodeCSV.getAttributs().get("nameListStudent")));
 	    	}
 	    }
 	    
@@ -194,39 +189,29 @@ public class baseDonneesListesEtudiants extends JFrame{
 	}
 
 	
-	public static void selectRow() {
-		if(indexSelect>=0 && indexSelect<=table.getRowCount()-1) {
-			table.setRowSelectionAllowed(true);
-			table.setRowSelectionInterval(indexSelect, indexSelect);
-		}
-	}
-
-	
 	public static baseDonneesListesEtudiants getInstance(int indexRow) {
 		if (isDispose) {
 	        instance = new baseDonneesListesEtudiants();
 	    }else {
 	    	model.addOrUpdate();
 			table.setModel(model);
-			rowSMTable = table.getSelectionModel();
 			modelStudent.addOrUpdate();
 			tableStudent.setModel(modelStudent);
 			
 		    if(commandes.nodeCSV!=null) { 
 		    	if(!commandes.nodeCSV.isVide()) {
 			    	if(commandes.nodeCSV.getAttributs().get("nameListStudent")!=null) {
-			    		lblNomListe.setText("Liste : " +commandes.nodeCSV.getAttributs().get("nameListStudent"));
+                        lblNomListe.setText("Liste : " + IndexBaseEtudiants.decoderAttribut(commandes.nodeCSV.getAttributs().get("nameListStudent")));
 			    	}
 		    	}
 	    	}else {
 	    		lblNomListe.setText("Pas de liste sélectionnée.");
 	    	}
 	    }
-		indexSelect = indexRow;
-		if(indexSelect>=0) {
-			selectRow();
-		}else {
-			table.setRowSelectionAllowed(false);
+		if (indexRow >= 0 && indexRow < table.getRowCount()) {
+			table.setRowSelectionInterval(indexRow, indexRow);
+		} else {
+			table.clearSelection();
 		}
 	    instance.setVisible(true);
 	    isDispose=false;
@@ -276,9 +261,9 @@ public class baseDonneesListesEtudiants extends JFrame{
 		btnAddListeEtudiants.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				CustomInputDialogListeEtudiant.showCustomDialogInputStudentBase();
-				model.addOrUpdate();
-				table.setModel(model);
+				if (CustomInputDialogListeEtudiant.showCustomDialogInputStudentBase()) {
+					actualiserListeSelectionnee();
+				}
 			}
 		});
 		
@@ -345,10 +330,10 @@ public class baseDonneesListesEtudiants extends JFrame{
 		                    return;
 		                }
 	                
-		                String champNom = "name";
-		                String champPrenom = "firstname";
-		                String champId = "identification";
-		                String champEmail = "adresse";
+		                String champNom = commandes.defaut_nameStudent;
+		                String champPrenom = commandes.defaut_firstnameStudent;
+		                String champId = commandes.defaut_nameid;
+		                String champEmail = commandes.defaut_nameemail;
 		                
 		               boolean erreur = false;
 		                
@@ -357,21 +342,25 @@ public class baseDonneesListesEtudiants extends JFrame{
 		                	if(commandes.nodeCSV.getAttributs().get("email")!=null) champEmail = commandes.nodeCSV.getAttributs().get("email");
 		                	if(commandes.nodeCSV.getAttributs().get("name")!=null) champNom = commandes.nodeCSV.getAttributs().get("name");
 		                	if(commandes.nodeCSV.getAttributs().get("firstname")!=null) champPrenom = commandes.nodeCSV.getAttributs().get("firstname");
-		                	if(commandes.nodeCSV.retourneFirstNodeByNameAndAttributValueExactStrict("student", champId, id)!=null) erreur=true;
-		                	if(commandes.nodeCSV.retourneFirstNodeByNameAndAttributValueExactStrict("student", champEmail, courriel)!=null) erreur=true;	                	
+                            if(commandes.nodeCSV.retourneFirstNodeByNameAndAttributValueExactStrict("student", champId, IndexBaseEtudiants.echapperAttribut(id))!=null) erreur=true;
+                            if(commandes.nodeCSV.retourneFirstNodeByNameAndAttributValueExactStrict("student", champEmail, IndexBaseEtudiants.echapperAttribut(courriel))!=null) erreur=true;
 		                }
 		                
 		             // Ajouter l'étudiant au modèle de la table
 		                if(!erreur) {
-		                	node nouvelEtudiant = new node();
-		                	nouvelEtudiant.setNomElt("student");
-		                	nouvelEtudiant.getAttributs().put(champNom,name);
-		                	nouvelEtudiant.getAttributs().put(champPrenom,prenom);
-		                	nouvelEtudiant.getAttributs().put(champId,id);
-		                	nouvelEtudiant.getAttributs().put(champEmail,courriel);
-		                	((myTableStudent) tableStudent.getModel()).addStudent(nouvelEtudiant);
-		                	new ecritureBaseListesEtudiants(commandes.nodeCSV);
-		                	if(!ecritureBaseListesEtudiants.isErreur()) baseDonneesListesEtudiants.getInstance(indexSelect);
+                            node liste = commandes.nodeCSV;
+                            node nouvelEtudiant = IndexBaseEtudiants.noeud("student");
+                            nouvelEtudiant.getAttributs().put(champNom, IndexBaseEtudiants.echapperAttribut(name));
+                            nouvelEtudiant.getAttributs().put(champPrenom, IndexBaseEtudiants.echapperAttribut(prenom));
+                            nouvelEtudiant.getAttributs().put(champId, IndexBaseEtudiants.echapperAttribut(id));
+                            nouvelEtudiant.getAttributs().put(champEmail, IndexBaseEtudiants.echapperAttribut(courriel));
+                            liste.addNode(nouvelEtudiant);
+                            new ecritureBaseListesEtudiants(liste);
+                            if (ecritureBaseListesEtudiants.isErreur()) {
+                                liste.getNodes().remove(nouvelEtudiant);
+                            } else {
+                                actualiserListeSelectionnee();
+                            }
 		                }else {
 		                	JOptionPane.showMessageDialog(null, "<html>Impossible d'ajouter cet étudiant car l'ID et/ou le courriel"
 		                			+ "<br>sont déjà présents.", "Erreur", JOptionPane.ERROR_MESSAGE);
@@ -400,21 +389,17 @@ public class baseDonneesListesEtudiants extends JFrame{
 		        
 		        // Créer un panneau pour les champs
 		        JPanel panel = new JPanel(new GridLayout(0, 1));
-		        panel.add(new JLabel("Nom de la liste à supprimé :"));
+		        panel.add(new JLabel("Nom de la liste à supprimer :"));
 		        panel.add(nameListeField);
 		        
 		        // Afficher la boîte de dialogue
 		        int result = JOptionPane.showConfirmDialog(null, panel, "Supprime une liste d'étudiants", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
 		        
 		        if (result == JOptionPane.OK_OPTION) {
-		        	node nodeRemove = commandes.listesEtudiants.retourneFirstNodeByNameAndAttributValueExactStrict("fileCSV", "nameListStudent", nameListeField.getText());
-		        	if(nodeRemove!=null) {
-		        		commandes.listesEtudiants.getNodes().remove(nodeRemove);
-		        		if(commandes.nodeCSV!=null)if(commandes.nodeCSV.getAttributs().get("nameListStudent").equals(nameListeField.getText())) {
-		        			commandes.nodeCSV=null;
-		        		}
-		        		ecritureBaseListesEtudiants.majBaseListesEtudiant();
-		        		if(!ecritureBaseListesEtudiants.isErreur()) baseDonneesListesEtudiants.getInstance(-1);
+                    node nodeRemove = IndexBaseEtudiants.chercherParNom(commandes.listesEtudiants, nameListeField.getText());
+                    if (nodeRemove != null) {
+                        ecritureBaseListesEtudiants.supprimerListe(nodeRemove);
+                        if (!ecritureBaseListesEtudiants.isErreur()) actualiserListeSelectionnee();
 		        	}else {
 		        		JOptionPane.showMessageDialog(null, "La liste n'a pas été trouvée dans la base de données.", "Erreur", JOptionPane.ERROR_MESSAGE);
 		        	}
@@ -428,25 +413,15 @@ public class baseDonneesListesEtudiants extends JFrame{
 	}
 	
 	
+	private void actualiserListeSelectionnee() {
+		String nom = IndexBaseEtudiants.valeurAttribut(commandes.nodeCSV, "nameListStudent", null);
+		node entree = IndexBaseEtudiants.chercherParNom(commandes.listesEtudiants, nom);
+		int ligne = entree == null ? -1 : commandes.listesEtudiants.getNodes().indexOf(entree);
+		baseDonneesListesEtudiants.getInstance(ligne);
+	}
+
 	private void ListenerTables() {
-		
-		rowSMTable.addListSelectionListener(new ListSelectionListener() {
-			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				//Ignore extra messages.
-	            if (e.getValueIsAdjusting()) return;
-	            	lsm = (ListSelectionModel)e.getSource();
-	            if (lsm.isSelectionEmpty()) {
-	                System.out.println("Aucune ligne sélectionnée.");
-	            } else {
-	            	indexSelect = lsm.getMinSelectionIndex();
-	                System.out.println("La ligne " + indexSelect + " est sélectionnée.");
-	            }
-			}
-	    });
-		
-		
-		
+
 		tableStudent.addMouseListener(new MouseAdapter() {
 	        @Override
 	        public void mouseClicked(MouseEvent e) {
@@ -473,7 +448,7 @@ public class baseDonneesListesEtudiants extends JFrame{
 	                    // Supprimer l'étudiant si l'utilisateur a confirmé
 	                    if (response == JOptionPane.YES_OPTION) {
 	                        ((myTableStudent) tableStudent.getModel()).removeRow(row);
-	                        baseDonneesListesEtudiants.getInstance(indexSelect);
+	                        actualiserListeSelectionnee();
 	                    }
 	                }
 	            }
@@ -485,16 +460,10 @@ public class baseDonneesListesEtudiants extends JFrame{
 		table.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
-				 if (e.getClickCount() >0) {
-						if (e.getClickCount() > 0 && e.getButton() == MouseEvent.BUTTON1) {
-							 System.out.println("un click ou plus");
-							 if(lsm!=null)if (!lsm.isSelectionEmpty()) {
-									indexSelect = lsm.getMinSelectionIndex();
-									chargeListeEtudiants.chargeDansleNodeCSVListeEtudiants(indexSelect);							    
-									baseDonneesListesEtudiants.getInstance(indexSelect);
-							 }
-						}
-				 }
+				int ligne = table.rowAtPoint(e.getPoint());
+				if (e.getButton() != MouseEvent.BUTTON1 || ligne < 0) return;
+				chargeListeEtudiants.chargeDansleNodeCSVListeEtudiants(table.convertRowIndexToModel(ligne));
+				actualiserListeSelectionnee();
 			}
 		});
 	}

@@ -13,6 +13,8 @@ import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.regex.Pattern;
@@ -21,6 +23,7 @@ import java.util.Set;
 
 import javax.swing.JOptionPane;
 
+import analyseWriter.baseListesEtudiants.IndexBaseEtudiants;
 import analyseWriter.baseListesEtudiants.ecritureBaseListesEtudiants;
 import analyseWriter.calcul.formatDateWriter;
 import analyseWriter.calcul.fusionStyleTextSpan;
@@ -2025,116 +2028,87 @@ public class meptl {
 	 * 2 - False lorsque les étudiants n'ont pas été ajouté.<br>
 	 */
 	public static Boolean ecritureListeEtudiantsBaseFichierCSV(String cheminVersLeFichierCSV, String nameListStudent, String Year) {
-		
-		//Recupère la liste des étudiants nommée : nameListStudent
-		//Si la liste existe alors place les étudiants dans le node commandes.nodeCSV ou bien null
-		commandes.nodeCSV = null;
-		if(commandes.listesEtudiants!=null) {
-			commandes.nodeCSV = commandes.listesEtudiants.retourneFirstNodeByNameAndAttributValueExactStrict("fileCSV", "nameListStudent", nameListStudent);
-			commandes.nameCSV = cheminVersLeFichierCSV;
-		}
-		
-		// Le node csv contient les paramètres importations et la liste des étudiants.
-		commandes.initialiseNodeCSV();
-		node csv = null;
-		String separator = commandes.defaut_separator;
-	    String encoding = commandes.defaut_encoding;
-	    String nameid = commandes.defaut_nameid;
-	    String nameemail = commandes.defaut_nameemail;
-	    String nameStudent = commandes.defaut_nameStudent;
-	    String firstnameStudent = commandes.defaut_firstnameStudent;
-
-	    csv = commandes.sujet.retourneFirstEnfantsByName("csv");
-	    
-	    if(csv==null) {
-			csv = commandes.nodeCSV;
-			commandes.nodeCSV.getAttributs().put("nameListStudent", nameListStudent);
-			csv.getAttributs().put("nameListStudent", nameListStudent);
-			csv.getAttributs().put("Year", Year);
-		}
-	    
-		node import_csv = csv.retourneFirstEnfantsByName("import_moodle");
-	    if(import_csv.getAttributs().get("id")!=null) nameid = import_csv.getAttributs().get("id");
-	    if(import_csv.getAttributs().get("email")!=null) nameemail = import_csv.getAttributs().get("email");
-	    if(import_csv.getAttributs().get("name")!=null) nameStudent = import_csv.getAttributs().get("name");
-	    if(import_csv.getAttributs().get("firstname")!=null) firstnameStudent = import_csv.getAttributs().get("firstname");
-	    csv.getAttributs().put("Year", Year);
-	    csv.getAttributs().put("nameListStudent", nameListStudent);
-	    csv.getAttributs().put("separator", separator);
-	    csv.getAttributs().put("encoding", encoding);
-	    csv.getNodes().remove(import_csv);
-	    csv.getAttributs().put("name", nameStudent);
-	    csv.getAttributs().put("firstname", firstnameStudent);
-	    csv.getAttributs().put("email", nameemail);
-	    csv.getAttributs().put("id", nameid);
-	    csv.setNomElt("fileCSV");
-	    csv.getContenu().clear();
-		
-		
-	    
-		// Lecture du fichier CSV
-		String targetString = "";
 		try {
-			 BufferedReader br = new BufferedReader(
-		        new InputStreamReader(
-		            new FileInputStream(cheminVersLeFichierCSV), encoding)); 
-		
-			String line;
-			while ((line = br.readLine()) != null) {
-				targetString = targetString + line + "\n";
-			}
-			br.close();
-		} catch (IOException e) {
-			commandes.ErrorFile(cheminVersLeFichierCSV); 
-			e.printStackTrace();
+			node csv = preparerListeDepuisCSV(cheminVersLeFichierCSV, nameListStudent, Year);
+			new ecritureBaseListesEtudiants(csv);
+			if (ecritureBaseListesEtudiants.isErreur()) return false;
+			commandes.nameCSV = cheminVersLeFichierCSV;
+			return true;
+		} catch (IOException | IllegalArgumentException e) {
+			JOptionPane.showMessageDialog(null, "Impossible d’importer la liste.\n" + e.getMessage(),
+					"Erreur CSV", JOptionPane.ERROR_MESSAGE);
 			return false;
 		}
-		
-		String[] target = targetString.split("\\n");
-
-		 if(!target[0].contains(separator)||!target[0].contains(nameid)
-		    		||!target[0].contains(nameemail)||!target[0].contains(nameStudent)
-		    		||!target[0].contains(firstnameStudent)) {
-		    	JOptionPane.showMessageDialog(null, "<html><p>Le fichier CSV ne correspond pas à la définition des paramètres d'importation.</p>"
-		    			+ "<p>Les paramètres d'importation sont :</p>"
-		    			+ "<ol><li>Séparateur : "+separator +"</li>"
-		    			+ "<li>Champ nom de l'étudiant : "+nameStudent+"</li>"
-		    			+ "<li>Champ prénom de l'étudiant : "+firstnameStudent+"</li>"
-		    			+ "<li>Champ identifiant de l'étudiant : " +nameid +"</li>"
-		    			+ "<li>Champ email de l'étudiant : "+nameemail +"</li></ol></html>", "Erreur CSV", JOptionPane.INFORMATION_MESSAGE);
-		    	return false;
-		    }
-	    
-		String[] line1 = target[0].split(separator);
-		for(int j = 0 ; j < line1.length; j++) {
-			line1[j] = line1[j].replaceAll("\"", "");
-		}
-		
-		for(int i = 1 ; i < target.length ; i++) {
-			node nodeEtudiant = new node();
-			nodeEtudiant.setNomElt("student");
-			for(int j = 0 ; j < line1.length; j++) {
-				String value = String.valueOf(target[i].split(separator)[j]).replaceAll("\"", "");
-				nodeEtudiant.getAttributs().put(line1[j], value);
-			}
-			
-			if(nodeEtudiant.getAttributs().get(nameemail)!=null 
-					&& nodeEtudiant.getAttributs().get(nameid)!=null 
-					&& nodeEtudiant.getNbrAttributs()==4) {
-								
-				node n1 = csv.retourneFirstNodeByNameAndAttributValueExactStrict("student", nameid, nodeEtudiant.getAttributs().get(nameid));
-				node n2 = csv.retourneFirstNodeByNameAndAttributValueExactStrict("student", nameemail, nodeEtudiant.getAttributs().get(nameemail));
-				
-				if(n1==null && n2==null) csv.getNodes().add(nodeEtudiant);
-			}
-		}
-		
-		new ecritureBaseListesEtudiants(csv);
-		return true;
-
 	}
-	
-	
+
+	private static node preparerListeDepuisCSV(String cheminVersLeFichierCSV, String nameListStudent, String Year)
+			throws IOException {
+		String nomListe = nameListStudent.strip();
+		if (nomListe.isEmpty()) throw new IOException("Saisissez un nom de liste.");
+		node csv = IndexBaseEtudiants.chargerParNom(IndexBaseEtudiants.fichierParDefaut(), nomListe);
+		boolean nouvelle = csv == null;
+		if (nouvelle) csv = IndexBaseEtudiants.noeud("fileCSV");
+
+		node parametres = commandes.sujet == null ? null : commandes.sujet.retourneFirstEnfantsByName("csv");
+		node champsImport = parametres == null ? null : parametres.retourneFirstEnfantsByName("import_moodle");
+		String separator = parametres == null || parametres.isVide() ? IndexBaseEtudiants.valeurAttribut(csv, "separator", commandes.defaut_separator) :
+				IndexBaseEtudiants.valeurAttribut(parametres, "separator", commandes.defaut_separator);
+		String encoding = parametres == null || parametres.isVide() ? IndexBaseEtudiants.valeurAttribut(csv, "encoding", commandes.defaut_encoding) :
+				IndexBaseEtudiants.valeurAttribut(parametres, "encoding", commandes.defaut_encoding);
+		separator = IndexBaseEtudiants.decoderAttribut(separator);
+		if (separator.isEmpty()) throw new IOException("Séparateur CSV manquant.");
+
+		String[] roles = {"name", "firstname", "id", "email"};
+		String[] defauts = {commandes.defaut_nameStudent, commandes.defaut_firstnameStudent,
+				commandes.defaut_nameid, commandes.defaut_nameemail};
+		String[] champsSource = new String[roles.length];
+		String[] champsDestination = new String[roles.length];
+		for (int i = 0; i < roles.length; i++) {
+			champsSource[i] = champsImport == null || champsImport.isVide()
+					? IndexBaseEtudiants.valeurAttribut(csv, roles[i], defauts[i])
+					: IndexBaseEtudiants.valeurAttribut(champsImport, roles[i], defauts[i]);
+			champsDestination[i] = IndexBaseEtudiants.valeurAttribut(csv, roles[i], champsSource[i]);
+		}
+
+		List<String> lignes = Files.readAllLines(Path.of(cheminVersLeFichierCSV), Charset.forName(encoding));
+		if (lignes.isEmpty()) throw new IOException("Le fichier CSV est vide.");
+		String separateurRegex = Pattern.quote(separator);
+		String[] entetes = lignes.get(0).replaceFirst("^\uFEFF", "").split(separateurRegex, -1);
+		for (int i = 0; i < entetes.length; i++) entetes[i] = entetes[i].replace("\"", "").strip();
+		int[] colonnes = new int[roles.length];
+		for (int i = 0; i < roles.length; i++) {
+			colonnes[i] = Arrays.asList(entetes).indexOf(champsSource[i]);
+			if (colonnes[i] < 0) throw new IOException("Colonne CSV introuvable : " + champsSource[i]);
+		}
+
+		for (int i = 1; i < lignes.size(); i++) {
+			if (lignes.get(i).isBlank()) continue;
+			String[] valeurs = lignes.get(i).split(separateurRegex, -1);
+			if (valeurs.length != entetes.length) {
+				throw new IOException("La ligne " + (i + 1) + " du CSV est invalide.");
+			}
+			node etudiant = IndexBaseEtudiants.noeud("student");
+			for (int j = 0; j < roles.length; j++) {
+				String valeur = valeurs[colonnes[j]].replace("\"", "");
+				etudiant.getAttributs().put(champsDestination[j], IndexBaseEtudiants.echapperAttribut(valeur));
+			}
+			String identifiant = etudiant.getAttributs().get(champsDestination[2]);
+			String courriel = etudiant.getAttributs().get(champsDestination[3]);
+			if (csv.retourneFirstNodeByNameAndAttributValueExactStrict("student", champsDestination[2], identifiant) == null
+					&& csv.retourneFirstNodeByNameAndAttributValueExactStrict("student", champsDestination[3], courriel) == null) {
+				csv.addNode(etudiant);
+			}
+		}
+
+		if (nouvelle) csv.getAttributs().put("nameListStudent", IndexBaseEtudiants.echapperAttribut(nomListe));
+		csv.getAttributs().put("Year", IndexBaseEtudiants.echapperAttribut(Year));
+		csv.getAttributs().put("separator", IndexBaseEtudiants.echapperAttribut(separator));
+		csv.getAttributs().put("encoding", encoding);
+		for (int i = 0; i < roles.length; i++) csv.getAttributs().put(roles[i], champsDestination[i]);
+		return csv;
+	}
+
+
 	/**
 	 * Affiche la liste des étudiants chargée.
 	 * @return

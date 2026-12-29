@@ -7,6 +7,8 @@ import javax.swing.Action;
 import javax.swing.ImageIcon;
 
 import analyseWriter.MEPTL.commandes;
+import analyseWriter.baseListesEtudiants.IndexBaseEtudiants;
+import cXML.node;
 import analyseWriter.baseListesEtudiants.recupeNodeBaseListesEtudiants;
 import analyseWriter.fenetres.baseDonneesListesEtudiants;
 import analyseWriter.fenetres.create;
@@ -24,15 +26,9 @@ public class actOpenBaseListesEtudiants extends AbstractAction{
 	public void actionPerformed(ActionEvent e) {
 		new recupeNodeBaseListesEtudiants();
 		if(commandes.listesEtudiants!=null) {
-			int index = -1;
-			if(commandes.nodeCSV!=null) if(!commandes.nodeCSV.isVide()) if(commandes.nodeCSV.getAttributs().get("nameListStudent")!=null) {
-				String nameList = commandes.nodeCSV.getAttributs().get("nameListStudent");
-				for(int i = 0 ;  i < commandes.listesEtudiants.getNodes().size(); i++) {
-					if(commandes.listesEtudiants.getNodes().get(i).getAttributs().get("nameListStudent").equals(nameList)) {
-						index = i;
-					}
-				}
-			}
+			String nom = IndexBaseEtudiants.valeurAttribut(commandes.nodeCSV, "nameListStudent", null);
+			node entree = IndexBaseEtudiants.chercherParNom(commandes.listesEtudiants, nom);
+			int index = commandes.listesEtudiants.getNodes().indexOf(entree);
 			baseDonneesListesEtudiants.getInstance(index);
 		}
 	}

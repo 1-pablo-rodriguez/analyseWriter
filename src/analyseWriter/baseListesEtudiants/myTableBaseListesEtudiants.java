@@ -7,6 +7,7 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import analyseWriter.MEPTL.commandes;
+import cXML.node;
 
 /**
  * 
@@ -51,13 +52,15 @@ public class myTableBaseListesEtudiants extends AbstractTableModel{
 	
 	public void addOrUpdate() {
 		new recupeNodeBaseListesEtudiants();
-		listes = new String[commandes.listesEtudiants.getNodes().size()][columNames.size()];
-		for(int i = 0 ; i<commandes.listesEtudiants.getNodes().size();i++) {
-			listes[i][0] = commandes.listesEtudiants.getNodes().get(i).getAttributs().get("nameListStudent");
-			listes[i][1] = commandes.listesEtudiants.getNodes().get(i).getAttributs().get("year");
-			listes[i][2] = String.valueOf(commandes.listesEtudiants.getNodes().get(i).getNodes().size());
+		int nombreListes = commandes.listesEtudiants == null ? 0 : commandes.listesEtudiants.getNodes().size();
+		listes = new String[nombreListes][columNames.size()];
+		for (int i = 0; i < nombreListes; i++) {
+			node entree = commandes.listesEtudiants.getNodes().get(i);
+			listes[i][0] = IndexBaseEtudiants.decoderAttribut(entree.getAttributs().get("nameListStudent"));
+			listes[i][1] = IndexBaseEtudiants.decoderAttribut(entree.getAttributs().get("Year"));
+			listes[i][2] = entree.getAttributs().get("nombreEtudiants");
 		}
-		fireTableRowsInserted(0, commandes.listesEtudiants.getNodes().size()-1);
+		fireTableDataChanged();
     }
 	
 	

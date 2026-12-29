@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import analyseWriter.MEPTL.commandes;
+import analyseWriter.baseListesEtudiants.IndexBaseEtudiants;
 import analyseWriter.baseListesEtudiants.chargeListeEtudiants;
 import cXML.node;
 
@@ -55,7 +56,9 @@ public final class AssociationListeEtudiants {
         var cles = liste.getAttributs().keys();
         while (cles.hasMoreElements()) {
             String cle = cles.nextElement();
-            reference.getAttributs().put(cle, liste.getAttributs().get(cle));
+            if (!IndexBaseEtudiants.ID_CHARGEMENT.equals(cle)) {
+                reference.getAttributs().put(cle, liste.getAttributs().get(cle));
+            }
         }
         return reference;
     }
