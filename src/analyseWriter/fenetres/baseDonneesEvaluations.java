@@ -13,6 +13,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.regex.Matcher;
@@ -36,6 +37,7 @@ import javax.swing.table.TableColumnModel;
 
 import analyseWriter.MEPTL.commandes;
 import analyseWriter.baseEvaluations.IndexBaseEvaluation;
+import analyseWriter.baseEvaluations.InformationsEvaluation;
 import analyseWriter.baseEvaluations.chargeEvaluation;
 import analyseWriter.baseEvaluations.ecritureBaseEvaluation;
 import analyseWriter.calcul.formatDateWriter;
@@ -65,7 +67,7 @@ public class baseDonneesEvaluations extends JFrame {    /**
 	private  JButton btnSupprimeEvaluation = new JButton("<html>Supprimer une<br>évaluation</html>");
 	private  JButton btnSaveEvaluation = new JButton("<html>Enregistrer ou renommer<br>l'évaluation chargée en mémoire.</html>");
 	private  JButton btnRenommeFichierAnalyse = new JButton("<html>Renommer le fichier d'analyse<br>de l'évaluation sélectionnée</html>");
-	private  JButton btnRenommerEvaluation = new JButton("<html>Renommer l'évaluation<br>sélectionnée</html>");
+	private  JButton btnRenommerEvaluation = new JButton("<html>Modifier les propriétés<br>de l'évaluation</html>");
 	private  JButton btndefautBaseEvaluation = new JButton("<html>Base par défaut</html>");
 	public static boolean isDispose = true;
 	int indexSelect=0;
@@ -196,7 +198,7 @@ public baseDonneesEvaluations() {
 	
 	btnSaveEvaluation.setForeground(new Color(0, 64, 128));
 	btnSaveEvaluation.setFont(new Font("Tahoma", Font.BOLD, 14));
-	btnRenommerEvaluation.setToolTipText("Renommer l'évaluation sélectionnée.");
+	btnRenommerEvaluation.setToolTipText("Modifier le nom, le titre, le fichier d'analyse et la propriété Sujet.");
 	btnRenommerEvaluation.setHorizontalAlignment(SwingConstants.LEFT);
 	btnRenommerEvaluation.setIcon(new ImageIcon(baseDonneesEvaluations.class.getResource("/resources/renommeEvaluaton.png")));
 	panelGauche.add(btnRenommerEvaluation, "cell 0 6,growx,aligny top");
@@ -758,33 +760,62 @@ private void ListenerAction() {
 		}
 	});
 	 
-	/**
-	 * Renommer une évaluation sélectionnée.
-	 */
-	btnRenommerEvaluation.addActionListener(new ActionListener() {
-		public void actionPerformed(ActionEvent e) {
-			if(lsm!=null)if (!lsm.isSelectionEmpty()) {
-				indexSelect = lsm.getMinSelectionIndex();
-				node evaluation = chargeEvaluation.retourneEvaluationSelected(indexSelect);
-				if (evaluation == null) return;
-				String nomEvaluation = "";
-				if(evaluation.getAttributs().get("name")!=null) {
-					nomEvaluation = evaluation.getAttributs().get("name");
-				}			
-				nomEvaluation = JOptionPane.showInputDialog(null,"Renommer cette évaluation ?",nomEvaluation);
-				if(nomEvaluation != null && !nomEvaluation.isBlank()) {
-					evaluation.getAttributs().put("name",nomEvaluation);
-					if (!enregistrerRenommage(evaluation)) return;
-					new recupeNodeBaseEvaluations();
-					model.addOrUpdate();
-					table.setModel(model);
-				}
-			}
-		}
-	});
-	
+	btnRenommerEvaluation.addActionListener(e -> modifierEvaluationSelectionnee());
 }
 
+
+	private void modifierEvaluationSelectionnee() {
+		int ligne = table.getSelectedRow();
+		if (ligne < 0) return;
+		int indice = table.convertRowIndexToModel(ligne);
+		node entree = model.getEvaluationAffichee(indice);
+		node evaluation = chargeEvaluation.retourneEvaluationSelected(indice);
+		if (evaluation == null) return;
+		Path base = IndexBaseEvaluation.fichierActif();
+		var fenetre = new FenetreInformationsEvaluation(this, InformationsEvaluation.lire(evaluation),
+				valeurs -> enregistrerInformations(base, entree, evaluation, valeurs, ligne));
+		setEnabled(false);
+		fenetre.setVisible(true);
+	}
+
+	private boolean enregistrerInformations(Path base, node entree, node evaluation,
+			InformationsEvaluation valeurs, int ligne) {
+		if (!base.equals(IndexBaseEvaluation.fichierActif())) {
+			JOptionPane.showMessageDialog(this, "La base active a changé. Rouvrez les propriétés de l’évaluation.");
+			return false;
+		}
+
+		String date;
+		try {
+			date = formatDateWriter.DateLibreOffice(new Date());
+		} catch (ParseException e) {
+			JOptionPane.showMessageDialog(this, "La date de modification n’a pas pu être enregistrée.");
+			return false;
+		}
+
+		valeurs.appliquer(evaluation, date);
+		if (!new ecritureBaseEvaluation(evaluation).isEnregistree()) return false;
+		node chargee = commandes.evaluationChargeEnMemoire;
+		if (chargee != null && IndexBaseEvaluation.correspondEvaluationChargee(entree, chargee)) {
+			valeurs.appliquer(chargee, date);
+			node analyse = chargee.retourneFirstEnfantsByName("fichier");
+			if (commandes.sujet != null && commandes.sujet != analyse
+					&& "fichier".equals(commandes.sujet.getNomElt())) {
+				valeurs.appliquerAnalyse(commandes.sujet, date);
+			}
+			commandes.NameEvaluationCharger = valeurs.nom();
+			commandes.nameSujet = valeurs.fichierXml();
+			commandes.analyse_titre = valeurs.titre();
+			commandes.analyse_metaSujet = valeurs.sujet();
+			textPane.setText("Évaluation chargée en mémoire : " + valeurs.nom());
+		}
+		if (new recupeNodeBaseEvaluations().isChargee()) {
+			model.addOrUpdate();
+			actualiserPositionEvaluationChargee();
+			selectRow(ligne);
+		}
+		return true;
+	}
 
 	private boolean enregistrerRenommage(node evaluation) {
 		try {

@@ -16,7 +16,6 @@ import javax.swing.JOptionPane;
 import analyseWriter.MEPTL.commandes;
 import analyseWriter.MEPTL.meptl;
 import analyseWriter.MEPTL.verificationFichierAnalyse_node_commandesSujet;
-import analyseWriter.baseListesEtudiants.chargeListeEtudiants;
 import analyseWriter.fenetres.ChargeFichierXML;
 import cXML.node;
 
@@ -62,28 +61,25 @@ public class chargeEvaluation {
 		commandes.ecritNoteCSV = Boolean.valueOf(evaluation.getAttributs().get("ecritNoteCSV"));
 		commandes.newLogo = Boolean.valueOf(evaluation.getAttributs().get("newLogo"));
 		commandes.noLogo = Boolean.valueOf(evaluation.getAttributs().get("noLogo"));
-		commandes.fourniCSV = Boolean.valueOf(evaluation.getAttributs().get("fourniCSV"));
+
 		commandes.nameCSV  = evaluation.getAttributs().get("nameCSV");
 		
 		//** Les paramètres de l'évaluation
 		if(evaluation.getAttributs().get("analyse_nombres_modifications_simultané_maxi")!=null) {
 			commandes.analyse_nombres_modifications_simultané_maxi = Integer.valueOf(evaluation.getAttributs().get("analyse_nombres_modifications_simultané_maxi"));
 		}
-		
-		
 
-		commandes.fourniCSV = Boolean.valueOf(evaluation.getAttributs().get("fourniCSV"));
 		commandes.nameSVG  = evaluation.getAttributs().get("nameSVG");
 		
 		
-		commandes.nodeCSV =  evaluation.retourneFirstEnfantsByName("fileCSV");
-		if(!commandes.nodeCSV.isVide()) {
-			if(commandes.nodeCSV.getAttributs().get("nameListStudent")!=null) {
-				String nameListeStudent = commandes.nodeCSV.getAttributs().get("nameListStudent");
-				chargeListeEtudiants.chargeDansLeNodeCSVListeEtudiants(nameListeStudent);
-			}
+		String listeManquante = AssociationListeEtudiants.charger(evaluation);
+		if (listeManquante != null) {
+			JOptionPane.showMessageDialog(null,
+					"La liste « " + listeManquante + " » est introuvable dans la base des étudiants.\n"
+					+ "Sélectionnez ou importez une liste depuis le gestionnaire des listes d’étudiants.",
+					"Liste d’étudiants introuvable", JOptionPane.WARNING_MESSAGE);
 		}
-		
+
 //		commandes.contenuFichierSVG = evaluation.retourneFirstEnfantsByName("nodSVG").retourneLesContenusEnfants("");
 		
 		commandes.fichierAnalyseValide = true;

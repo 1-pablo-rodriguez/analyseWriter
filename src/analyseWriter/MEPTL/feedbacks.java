@@ -12,9 +12,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
-import java.util.Enumeration;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -91,47 +90,39 @@ public class feedbacks {
 			auteurSujet =nodana.retourneFirstEnfantsByName("ouverture").getAttributs().get("auteur");
 		}
 		
-		//création du feedback
-		fichier.append("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">\r"
-				+ "<html>\r"
-				+ "<head>\r"
-				+ "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\"/>\r"
-				+ "<title>Fichier généré par AnalyseWriter - Développeur : Pablo Rodriguez</title>\r");
-		
-		fichier.append("\r<meta name=\"generator\" content=\"AnalyseWriter "+commandes.version+"\"/>"
-				+ "\r<meta name=\"author\" content=\""+auteurSujet+"\"/>"
-				+ "\r<meta name=\"created\" content=\""+  nodana.retourneFirstEnfantsByName("ouverture").getAttributs().get("date") +"\"/>");
+		node ouvre = nodana.retourneFirstEnfantsByName("ouverture");
+		boolean avecSynthese = !plagiat && !copiercoller && !pasAssezDeModification && !dateModificationAnterieur;
+		node evaluation = nodana.retourneFirstEnfantsByName("evaluation");
+		List<NavigationFeedback.Partie> parties = avecSynthese && !commandes.noDetail
+				? NavigationFeedback.parties(evaluation) : List.of();
+		String titre = NavigationFeedback.titre(ouvre, "Feedback AnalyseWriter", "titre", "metaSujet");
 
-		
-		fichier.append(HTML.getStyleCSS());
-		
-		fichier.append("\r</head>\r");
-		fichier.append("<body lang=\"fr-FR\" link=\"#000080\" vlink=\"#800000\" dir=\"ltr\">\r");
-		
-		fichier.append("<div class=\"header\">");
-		if(!commandes.noLogo) {
-			if(!commandes.newLogo) {
-				fichier.append("<h1 id=\"#top\" class=\"western\" align=\"center\" style=\"margin-left: 1cm; margin-right: 1cm; border: 2.00pt solid #ffffff; padding: 0.4cm 0.1cm; background: #505050\">\r\n" + 
-						"<font color=\"#ffffff\" size=\"6\" style=\"font-size: 26pt\">Feedback - AnalyseWriter - format ODF 1.2<br>"+HTML.imgLogos()+"</font></h1>\r");
-			}else {
-				
-				fichier.append("<h1 id=\"#top\" class=\"western\" align=\"center\" style=\"margin-left: 1cm; margin-right: 1cm; border: 2.00pt solid #ffffff; padding: 0.4cm 0.1cm; background: #505050\">\r\n" + 
-						"<font color=\"#ffffff\" size=\"6\" style=\"font-size: 26pt\">Feedback - AnalyseWriter - format ODF 1.2<br>"+commandes.contenuFichierSVG+"</font></h1>\r");
-			}
-		}else {
-			fichier.append("<h1 id=\"#top\" class=\"western\" align=\"center\" style=\"margin-left: 1cm; margin-right: 1cm; border: 2.00pt solid #ffffff; padding: 0.4cm 0.1cm; background: #505050\">\r\n" + 
-					"<font color=\"#ffffff\" size=\"6\" style=\"font-size: 26pt\">Feedback - AnalyseWriter - format ODF 1.2<br></font></h1>\r");
+		fichier.append("<!doctype html>\n<html lang=\"fr\">\n<head>\n")
+				.append("<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+				.append("<title>").append(NavigationFeedback.echapper(titre)).append(" · AnalyseWriter</title>\n")
+				.append("<meta name=\"generator\" content=\"AnalyseWriter ").append(commandes.version).append("\">\n")
+				.append("<meta name=\"author\" content=\"").append(NavigationFeedback.echapper(auteurSujet)).append("\">\n")
+				.append("<meta name=\"created\" content=\"")
+				.append(NavigationFeedback.echapper(ouvre.getAttributs().get("date"))).append("\">\n")
+				.append(HTML.getStyleCSS()).append(NavigationFeedback.STYLE)
+				.append("</head>\n<body>\n");
+		NavigationFeedback.ecrire(fichier, titre, avecSynthese, parties);
+		fichier.append("<main id=\"feedback-contenu\">\n<div id=\"resultat-feedback\" class=\"header\">\n");
+		fichier.append("<div class=\"bloc-note-feedback\">");
+		if (!commandes.noLogo) {
+			fichier.append(commandes.newLogo && commandes.contenuFichierSVG != null
+					&& !commandes.contenuFichierSVG.isBlank() ? commandes.contenuFichierSVG
+					: NavigationFeedback.BANDEAU);
 		}
-		
+
 		//**********
 		//** Note **
 		//**********
-		node ouvre = nodana.retourneFirstEnfantsByName("ouverture");
 		String noteFrom = ouvre.getAttributs().get("notefrom");
 		node notation = nodana.retourneFirstEnfantsByName("bodyetnotation");
 		if(!baremeABC) {
 			if(noteFrom ==null) noteFrom="20";
-			if(!commandes.noNote) if(!plagiat&&!copiercoller&&!pasAssezDeModification&&!dateModificationAnterieur) fichier.append("<p><spanpablo>" +  notation.getAttributs().get("note") + " / " + noteFrom +"<br><span style=\"color:blue; font-size:30px\">"+ ouvre.getAttributs().get("metaSujet") +"</span></spanpablo></p>\r");
+			if(!commandes.noNote) if(!plagiat&&!copiercoller&&!pasAssezDeModification&&!dateModificationAnterieur) fichier.append("<p class=\"note-feedback\">" +  notation.getAttributs().get("note") + " / " + noteFrom +"<br><span style=\"color:blue; font-size: 1.875rem\">"+ ouvre.getAttributs().get("metaSujet") +"</span></p>\r");
 			if(plagiat || copiercoller || pasAssezDeModification || dateModificationAnterieur) {
 				notation.getAttributs().put("note","0");
 				String AffichageNote = "";
@@ -139,7 +130,7 @@ public class feedbacks {
 				if(copiercoller) AffichageNote = AffichageNote + " Copier Coller ";
 				if(pasAssezDeModification) AffichageNote = AffichageNote + " Pas assez de modification ";
 				if(dateModificationAnterieur) AffichageNote = AffichageNote + " Réalisation avant le contrôle ";
-				if(!commandes.noNote) fichier.append("<p><spanpablo>" + AffichageNote +  " / " + noteFrom +"<br><span style=\"color:blue; font-size:30px\">"+ ouvre.getAttributs().get("metaSujet") +"</span></spanpablo></p>\r");
+				if(!commandes.noNote) fichier.append("<p class=\"note-feedback\">" + AffichageNote +  " / " + noteFrom +"<br><span style=\"color:blue; font-size: 1.875rem\">"+ ouvre.getAttributs().get("metaSujet") +"</span></p>\r");
 			}
 		}else {
 			String imageNote = "";
@@ -163,7 +154,7 @@ public class feedbacks {
 				imageNote = "";
 				break;
 			}
-			if(!commandes.noNote) if(!plagiat&& !copiercoller &&!pasAssezDeModification) fichier.append("<p><spanpablo>" +  imageNote +"<br><span style=\"color:blue; font-size:30px\">"+ ouvre.getAttributs().get("metaSujet") +"</span></spanpablo></p>\r");
+			if(!commandes.noNote) if(!plagiat&& !copiercoller &&!pasAssezDeModification) fichier.append("<p class=\"note-feedback\">" +  imageNote +"<br><span style=\"color:blue; font-size: 1.875rem\">"+ ouvre.getAttributs().get("metaSujet") +"</span></p>\r");
 			if(plagiat || copiercoller || pasAssezDeModification || dateModificationAnterieur) {
 				notation.getAttributs().put("note","0");
 				notation.getAttributs().put("noteABC","E");
@@ -172,11 +163,13 @@ public class feedbacks {
 				if(copiercoller) AffichageNote = AffichageNote + " Copier Coller ";
 				if(pasAssezDeModification) AffichageNote = AffichageNote + " Pas assez de modification ";
 				if(dateModificationAnterieur) AffichageNote = AffichageNote + " Réalisation avant le controle ";
-				if(!commandes.noNote) fichier.append("<p><spanpablo>" + AffichageNote + " / " + "<br><span style=\"color:blue; font-size:30px\">"+ ouvre.getAttributs().get("metaSujet") +"</span></spanpablo></p>\r");
+				if(!commandes.noNote) fichier.append("<p class=\"note-feedback\">" + AffichageNote + " / " + "<br><span style=\"color:blue; font-size: 1.875rem\">"+ ouvre.getAttributs().get("metaSujet") +"</span></p>\r");
 			}
 		}
 		
 		
+		fichier.append("</div>\n");
+
 		//producteur
  		if(ouvre.getAttributs().get("producteur")!=null) {
  			try {
@@ -253,18 +246,13 @@ public class feedbacks {
 			if(m.find()) {fichier.append("<br><a href=\"" + linkSujet + "\" target=\"_blank\">Lien vers le support</a><br>");}
 		}
   	    
-  	    fichier.append("<br><font color=\"#808080\" style=\"font-size: 9pt\"><i>Analysé avec la version : " + commandes.version + "<br></h4>");
+		fichier.append("<br><font color=\"#808080\" style=\"font-size: .75rem\"><i>Analysé avec la version : " + commandes.version + "</i></font></h4>");
 		
 		
 	    fichier.append(HTML.SautLigne());
 	   
 	    fichier.append("</div>");
 	   
-	    //ajoute le menu si pas de détails
-	    if(!commandes.noDetail) {
-	    	fichier.append(HTML.getHTMLmenu(nodana.retourneFirstEnfantsByName("menu").getNodes()));
-	    }
-		
 		//Les erreurs
 		node errors = nodana.retourneFirstEnfantsByName("erreurs");
 	    if(Boolean.valueOf(errors.getAttributs().get("oneError"))) {
@@ -300,117 +288,28 @@ public class feedbacks {
 	    
 	    fichier.append(HTML.SautLigne());
 	    
-	    //Affichage du feedback
-		if(!plagiat && !copiercoller && !pasAssezDeModification && !dateModificationAnterieur) {
-			
-			 //Ajoute de commentaire de l'exercice
-			 fichier.append(HTML.H3(nodana.getContenu().get(0)).replace("-NewLine-", "<br>"));
-			 
-			 fichier.append(HTML.SautLigne());
-			 
-			 
-			 //**************************************
-			 //** Table de synthèse avec les liens **
-			//***************************************
-			 fichier.append(HTML.H2("Synthèse"));
-			 fichier.append(HTML.TableEnteteTableurSynthese());
-			 fichier = SyntheseTable(nodana.retourneFirstEnfantsByName("evaluation"),fichier);
-			 
-			 if(!commandes.noDetail) {				 
-				 //Ecriture des détails de l'évaluation
-				 Enumeration<node> EnuNod = Collections.enumeration(nodana.retourneFirstEnfantsByName("evaluation").getNodes());
-				 	while(EnuNod.hasMoreElements()) {
-				 		node nod = EnuNod.nextElement();
-				 		if(nod.isClose()) {
-				 			 fichier.append(HTML.Table(nod));
-				 		}
-					}
-			 }
-	 
-			 
-			 fichier.append("<p><br><br></p>");
+		if (avecSynthese) {
+			if (!nodana.getContenu().isEmpty()) {
+				fichier.append(HTML.H3(nodana.getContenu().get(0)).replace("-NewLine-", "<br>"));
+			}
+			fichier.append("<h2 id=\"synthese-feedback\">Synthèse</h2>");
+			fichier.append(HTML.TableEnteteTableurSynthese());
+			SyntheseTable(evaluation, fichier);
+			for (int i = 0; i < parties.size(); i++) {
+				fichier.append(parties.get(i).contenu(i));
+			}
 		}
-		
-		 
-		
+
 		 //************
 		 //** footer **
 		 //************
 		 fichier.append("<div class=\"footer\">");
-		 fichier.append("<font color=\"#808080\" style=\"font-size: 10pt\"><i>analyseWriter - P. Rodriguez (université d'Artois) - Licence GPL v3.0 - analysé avec la version : " + commandes.version + " - ");
+		 fichier.append("<font color=\"#808080\" style=\"font-size: .833rem\"><i>analyseWriter - P. Rodriguez (université d'Artois) - Licence GPL v3.0 - analysé avec la version : " + commandes.version + " - ");
 		 fichier.append("Fichier d'analyse créé avec la version : " + ouvre.getAttributs().get("version") + "</i></font>");  
 		 fichier.append("</div>");
 		
-		 fichier.append("<script>");
-		   
-	   	   fichier.append("window.onscroll = function() {myFunction()};");
-		   fichier.append("var navbar = document.getElementById(\"navbar\");");
-		   fichier.append("var sticky = navbar.offsetTop;");
+		 fichier.append("</main>\n").append(NavigationFeedback.SCRIPT).append("</body>\n</html>");
 
-		   fichier.append("function myFunction() {");
-		   fichier.append("if (window.pageYOffset >= sticky) {");
-		   fichier.append("navbar.classList.add(\"sticky\")");
-		   fichier.append("} else {");
-		   fichier.append("navbar.classList.remove(\"sticky\");");
-		   fichier.append("}");
-		   fichier.append("}\r\n");
-		   
-		   
-		   fichier.append("function toggleMenu() {\r\n" + 
-		   		"  var menuBox0 = document.getElementById('menu-box0');    \r\n" + 
-		   		"  var menuBox1 = document.getElementById('menu-box1');    \r\n" + 
-		   		"  var menuBox2 = document.getElementById('menu-box2');    \r\n" +
-		   		"  var menuBox3 = document.getElementById('menu-box3');    \r\n" +
-		   		"  var menuBox4 = document.getElementById('menu-box4');    \r\n" +
-		   		"  var menuBox5 = document.getElementById('menu-box5');    \r\n" +
-		   		"\r\n"+
-		   		"  if(menuBox0.style.display == \"block\") { " + 
-		   		"    menuBox0.style.display = \"none\";\r\n" + 
-		   		"  }\r\n" + 
-		   		"  else {" + 
-		   		"    menuBox0.style.display = \"block\";\r\n" + 
-		   		"  }\r\n" +
-		   		"\r\n"+
-		   		"  if(menuBox1.style.display == \"block\") { " + 
-		   		"    menuBox1.style.display = \"none\";\r\n" + 
-		   		"  }\r\n" + 
-		   		"  else {" + 
-		   		"    menuBox1.style.display = \"block\";\r\n" + 
-		   		"  }\r\n" +
-		   		"\r\n"+
-		   		"  if(menuBox2.style.display == \"block\") { " + 
-		   		"    menuBox2.style.display = \"none\";\r\n" + 
-		   		"  }\r\n" + 
-		   		"  else {" + 
-		   		"    menuBox2.style.display = \"block\";\r\n" + 
-		   		"  }\r\n" +
-		   		"\r\n"+
-		   		"  if(menuBox3.style.display == \"block\") { " + 
-		   		"    menuBox3.style.display = \"none\";\r\n" + 
-		   		"  }\r\n" + 
-		   		"  else {" + 
-		   		"    menuBox3.style.display = \"block\";\r\n" + 
-		   		"  }\r\n" +
-		   		"  if(menuBox4.style.display == \"block\") { " + 
-		   		"    menuBox4.style.display = \"none\";\r\n" + 
-		   		"  }\r\n" + 
-		   		"  else {" + 
-		   		"    menuBox4.style.display = \"block\";\r\n" + 
-		   		"  }\r\n" +
-		   		"  if(menuBox5.style.display == \"block\") { " + 
-		   		"    menuBox5.style.display = \"none\";\r\n" + 
-		   		"  }\r\n" + 
-		   		"  else {" + 
-		   		"    menuBox5.style.display = \"block\";\r\n" + 
-		   		"  }\r\n" +
-		   		"}");
-		   
-		fichier.append("</script>");
-		   
-		fichier.append("</body>\r");
-		fichier.append("</html>");
-				
-		
 		if(!zip) {
 			
 			//nom du fichier feedback

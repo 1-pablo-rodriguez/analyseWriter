@@ -88,27 +88,14 @@ public class creerNouvelleEvaluation {
 		evaluation.getAttributs().put("noLogo", String.valueOf(commandes.noLogo) );
 		evaluation.getAttributs().put("analyse_nombres_modifications_simultané_maxi", String.valueOf(commandes.analyse_nombres_modifications_simultané_maxi) );
 
-		evaluation.getAttributs().put("fourniCSV", String.valueOf(commandes.fourniCSV) );
 		if(commandes.nameCSV!=null) {
 			evaluation.getAttributs().put("nameCSV", commandes.nameCSV );
 		}else {
 			evaluation.getAttributs().put("nameCSV", "");
 		}
 		
-		//Supprime le node CSV s'il existe, pour le remplacer par le node commandes.nodeCSV
-		node nodeSetting = evaluation.retourneFirstEnfantsByName("setting");
-		if(nodeSetting.retourneEnfantsByNameExist("fileCSV")) {
-			nodeSetting.getNodes().remove(nodeSetting.retourneFirstEnfantsByName("fileCSV"));
-		}
-		
-		// Ajoute les informations sur la liste d'étudiant
-		// Dans le nodeCSV, il y a toutes les informations sur chaque étudiants
-		// Mais dans le node évaluation, on ne garde que les attribut du node fileCSV.
-		if(commandes.nodeCSV!=null) {
-			nodeSetting.getNodes().add(commandes.nodeCSV);
-			nodeSetting.retourneFirstEnfantsByName("fileCSV").getNodes().clear();
-		}
-		
+		AssociationListeEtudiants.enregistrer(evaluation, commandes.nodeCSV);
+
 		enregistree = new ecritureBaseEvaluation(evaluation).isEnregistree();
 		if (enregistree) {
 			if (!majBase && !importation) {

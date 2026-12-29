@@ -1,6 +1,8 @@
 package analyseWriter.MEPTL;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.ArrayList;
 
 import analyseWriter.evaluer.evaluation;
@@ -16,14 +18,14 @@ public class HTML {
 		// Titre principaux des analyses avec identifiant pour lien
 		public static String H1(String txt, String id) {
 			txt = sautLigneAvantTitre(id) + "<h1 class=\"western\" align=\"center\" style=\"margin-left: 3cm; margin-right: 3cm; margin-bottom: 0cm; border: 2.00pt solid #FF0000; padding: 0.3cm 0.1cm; line-height: 100%\">\r\n" + 
-					"<font size=\"5\" style=\"font-size: 20pt\"><b>"+ txt +"</b></font></h1><br>\r";
+					"<font size=\"5\" style=\"font-size: 1.667rem\"><b>"+ txt +"</b></font></h1><br>\r";
 			return txt;
 		}
 		
 		// Titre principaux des analyse
 		public static String H1(String txt) {
 			txt = "<h1 class=\"western\" align=\"center\" style=\"margin-left: 3cm; margin-right: 3cm; margin-bottom: 0cm; border: 2.00pt solid #FF0000; padding: 0.3cm 0.1cm; line-height: 100%\">\r\n" + 
-					"<font size=\"5\" style=\"font-size: 20pt\"><b>"+ txt +"</b></font></h1><br>\r";
+					"<font size=\"5\" style=\"font-size: 1.667rem\"><b>"+ txt +"</b></font></h1><br>\r";
 			return txt;
 		}
 		
@@ -163,16 +165,16 @@ public class HTML {
 		}
 		
 		
+		private static String proportionFeedback(double proportion) {
+			if (!Double.isFinite(proportion)) return "—";
+			double taux = Math.max(0, Math.min(1, proportion)) * 100;
+			String texte = new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.FRENCH))
+					.format(proportion * 100);
+			return "<b class=\"proportion-feedback\"><span class=\"secteur-feedback\" aria-hidden=\"true\""
+					+ " style=\"--proportion:" + taux + "%\"></span>" + texte + " %</b>";
+		}
+
 public static String TablePointsSyntheseStyle2(String titre,double prop, String pointstotal, String pointsgagnes) {
-			
-			String propRed = Integer.toHexString(255 - (int) Math.round(Math.pow(prop,3)*255));
-			String propGreen = Integer.toHexString((int) Math.round(Math.pow(prop,3)*255));
-			if(propRed.length()==1) propRed= "0"+propRed;
-			if(propGreen.length()==1) propGreen= "0"+propGreen;
-			
-			String color="#" + propRed + propGreen + "40";
-			
-			DecimalFormat df = new DecimalFormat("###.##");
 			
 			if(prop>=0) return "<table width=\"80%\" align=\"center\" cellpadding=\"4\" cellspacing=\"0\" style=\"page-break-after: avoid\">\r\n" + 
 					"<col width=\"30%\"/><col width=\"20%\"/><col width=\"20%\"/><col width=\"20%\"/><col width=\"10%\"/>"
@@ -180,7 +182,7 @@ public static String TablePointsSyntheseStyle2(String titre,double prop, String 
 					+ "<td width=\"20%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>" + 
 					"<font size=\"4\">"+ titre +"</font></p></td>"
 					+ "<td width=\"20%\" align=\"center\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>" + 
-					"<b><span size\"6\" style=\"color: "+ color +"\">█►    </span>" + df.format(prop*100) +"%</b></p></td>"
+					proportionFeedback(prop) + "</p></td>"
 					+ "<td width=\"20%\" align=\"center\" style=\"border: 1px solid #000000; padding: 0.1cm\"><p>"+
 					pointstotal +"</p></td>"
 					+ "<td width=\"20%\" align=\"center\" style=\"border: 1px solid #000000; padding: 0.1cm\"><p>"+
@@ -206,22 +208,13 @@ public static String TablePointsSyntheseStyle2(String titre,double prop, String 
 		 */
 		public static String TablePointsSyntheseStyle(String titre,double prop, String pointstotal, String pointsgagnes, String coef, String id ) {
 			
-			String propRed = Integer.toHexString(255 - (int) Math.round(Math.pow(prop,3)*255));
-			String propGreen = Integer.toHexString((int) Math.round(Math.pow(prop,3)*255));
-			if(propRed.length()==1) propRed= "0"+propRed;
-			if(propGreen.length()==1) propGreen= "0"+propGreen;
-			
-			String color="#" + propRed + propGreen + "40";
-			
-			DecimalFormat df = new DecimalFormat("###.##");
-			
 			if(prop>=0) return "<table width=\"80%\" align=\"center\" cellpadding=\"4\" cellspacing=\"0\" style=\"page-break-after: avoid\">\r\n" + 
 					"<col width=\"30%\"/><col width=\"20%\"/><col width=\"20%\"/><col width=\"20%\"/><col width=\"10%\"/>"
 					+ "<tr valign=\"top\">"
 					+ "<td width=\"20%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>" + 
 					"<a href=\"" + id + "\"><font size=\"4\">" + titre +"</font></p></td>"
 					+ "<td width=\"20%\" align=\"center\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>" + 
-					"<b><span size\"6\" style=\"color: "+ color +"\">█►     </span>" + df.format(prop*100) +"%</b></p></td>"
+					proportionFeedback(prop) + "</p></td>"
 					+ "<td width=\"20%\" align=\"center\" style=\"border: 1px solid #000000; padding: 0.1cm\"><p>"+
 					pointstotal + "</p></td>"
 					+ "<td width=\"20%\" align=\"center\" style=\"border: 1px solid #000000; padding: 0.1cm\"><p>"+
@@ -262,13 +255,13 @@ public static String TablePointsSyntheseStyle2(String titre,double prop, String 
 			return "<table width=\"92%\" align=\"center\" cellpadding=\"4\" cellspacing=\"0\" style=\"page-break-after: avoid\">\r\n" + 
 					"<col width=\"64*\"/><col width=\"64*\"/><col width=\"64*\"/><col width=\"64*\"/>"+ 
 					"<tr valign=\"top\"><td width=\"13%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>\r\n" + 
-					"<font color=\"#000000\" size=\"5\" style=\"font-size: 14pt\"><b>" + "Correct/Erreur" + "</b></font></p></td>\r\n" + 
+					"<font color=\"#000000\" size=\"5\" style=\"font-size: 1.167rem\"><b>" + "Correct/Erreur" + "</b></font></p></td>\r\n" +
 					"<td width=\"29%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>\r\n" + 
-					"<font size=\"5\" style=\"font-size: 14pt\"><b>" + "Propriété" +"</b></font></p></td>\r\n" + 
+					"<font size=\"5\" style=\"font-size: 1.167rem\"><b>" + "Propriété" +"</b></font></p></td>\r\n" +
 					"<td width=\"29%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>\r\n" + 
-					"<font size=\"5\" style=\"font-size: 14pt\"><b>Valeur fichier</p></td>\r\n" + 
+					"<font size=\"5\" style=\"font-size: 1.167rem\"><b>Valeur fichier</p></td>\r\n" +
 					"<td width=\"29%\" style=\"border: 1px solid #000000; padding: 0.1cm\"><p>\r\n" + 
-					"<font size=\"5\" style=\"font-size: 14pt\"><b>Consigne" +"</p></td>\r\n" + 
+					"<font size=\"5\" style=\"font-size: 1.167rem\"><b>Consigne" +"</p></td>\r\n" +
 					"	</tr>\r\n" + 
 					"</table>";
 		}
@@ -278,13 +271,13 @@ public static String TablePointsSyntheseStyle2(String titre,double prop, String 
 			return "<table width=\"92%\" align=\"center\" cellpadding=\"4\" cellspacing=\"0\" style=\"page-break-after: avoid\">\r\n" + 
 				"<col width=\"64*\"/><col width=\"64*\"/><col width=\"64*\"/><col width=\"64*\"/>"+ 
 				"<tr valign=\"top\"><td width=\"13%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>\r\n" + 
-				"<font color=\"#000000\" size=\"5\" style=\"font-size: 14pt\"><b>" + "Correct/Erreur" + "</b></font></p></td>\r\n" + 
+				"<font color=\"#000000\" size=\"5\" style=\"font-size: 1.167rem\"><b>" + "Correct/Erreur" + "</b></font></p></td>\r\n" +
 				"<td width=\"29%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>\r\n" + 
-				"<font size=\"5\" style=\"font-size: 14pt\"><b>" + "Propriété" +"</b></font></p></td>\r\n" + 
+				"<font size=\"5\" style=\"font-size: 1.167rem\"><b>" + "Propriété" +"</b></font></p></td>\r\n" +
 				"<td width=\"29%\" style=\"border-top: 1px solid #000000; border-bottom: 1px solid #000000; border-left: 1px solid #000000; border-right: none; padding-top: 0.1cm; padding-bottom: 0.1cm; padding-left: 0.1cm; padding-right: 0cm\"><p>\r\n" + 
-				"<font size=\"5\" style=\"font-size: 14pt\"><b>Ordre fichier</p></td>\r\n" + 
+				"<font size=\"5\" style=\"font-size: 1.167rem\"><b>Ordre fichier</p></td>\r\n" +
 				"<td width=\"29%\" style=\"border: 1px solid #000000; padding: 0.1cm\"><p>\r\n" + 
-				"<font size=\"5\" style=\"font-size: 14pt\"><b>Ordre consigne" +"</p></td>\r\n" + 
+				"<font size=\"5\" style=\"font-size: 1.167rem\"><b>Ordre consigne" +"</p></td>\r\n" +
 				"	</tr>\r\n" + 
 				"</table>";
 			}
@@ -6090,30 +6083,30 @@ public static String TablePointsSyntheseStyle2(String titre,double prop, String 
 					+ "p.pablo {margin-bottom: 0.25cm; line-height: 100%; background: transparent;  margin-left: 1cm; }"
 					+ ".header {background-color: #f1f1f1;padding: 30px;text-align:center;}"
 					+ "h1 { margin-bottom: 0.25cm; background: transparent;}"
-					+ "h2 {color: blue;font-size:22pt;margin-bottom: 0cm; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 20pt;  margin-right: 10px; text-decoration: underline overline;}"
-					+ "h3 {font-size:18pt;margin-bottom: 0cm; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 20pt;}"
+					+ "h2 {color: blue;font-size:1.833rem;margin-bottom: 0cm; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 20pt;  margin-right: 10px; text-decoration: underline overline;}"
+					+ "h3 {font-size:1.5rem;margin-bottom: 0cm; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 20pt;}"
 					+ "header.h1.western { font-family: \"Arial\"; font-size: 18pt; font-weight: bold; backgroung: #adff2f;}"
-					+ ".header p {color:blue; font-size:30px;}"
+					+ ".header p {color:blue; font-size:1.875rem;}"
 					+ ".triche {background: #AA0000;padding-top: 5px;padding-right: 5px;padding-bottom: 5px;padding-left: 5px;width=80%;margin-top:18px; box-shadow: 5px 10px 18px #800000;}"
 					+ ".triche p {color:white; font-size:16px;margin-left:10px;margin-bottom:6px;margin-top:6px}"
-					+ ".header h4 {text-align:left;font-family: \"Arial\"; font-size: 12pt; font-weight: bold; line-height: 110%;}"
-					+ "h4.western { font-family: \"Arial\"; font-size: 14pt; font-style: italic; font-weight: bold; line-height: 40%}"
+					+ ".header h4 {text-align:left;font-family: \"Arial\"; font-size: 1rem; font-weight: bold; line-height: 110%;}"
+					+ "h4.western { font-family: \"Arial\"; font-size: 1.167rem; font-style: italic; font-weight: bold; line-height: 40%}"
 					+ "a:link { color: #000099; so-language: zxx; text-decoration: underline; margin-left: 10px; }" 
 					+ "a:visited { color: #99000; so-language: zxx; text-decoration: underline; margin-left: 10px; }"
 					+ "hr { display: block; margin-top: 0.5em; margin-bottom: 8em; margin-left: 2em; margin-right: 2em; border-style: inset; border-width: 4px;}"
 					+ "spanpablo { float: right; width: 8em; font-size: 250%; font-family: algerian, courier; line-height: 80%; margin-right: 1%; color: red; text-align: center}"
 					+ "p.p1{margin-bottom: 0cm; margin-top: 0cm; line-height: 100%; background: transparent;  margin-left: 0cm; white-space: pre;}"
-					+ "p.p8{font-size:14pt;margin-bottom: 0cm; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 8pt;  margin-right: 10px;}"
-					+ "p.p9{font-size:16pt;margin-bottom: 12px;text-align: left; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 40pt;  margin-right: 0cm;text-decoration: underline overline wavy blue;text-shadow: 0px 1px #101010;}"
-					+ "p.p10{font-size:12pt;margin-bottom: 12px;text-align: left; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 30pt;  margin-right: 0cm;text-decoration: underline overline wavy red;}"
-					+ "p.p11{font-size:14pt;margin-bottom: 0cm; margin-top: 0cm; line-height: 105%; background: yellow;  margin-left: 8pt;  margin-right: 10px;}"
+					+ "p.p8{font-size:1.167rem;margin-bottom: 0cm; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 8pt;  margin-right: 10px;}"
+					+ "p.p9{font-size:1.333rem;margin-bottom: 12px;text-align: left; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 40pt;  margin-right: 0cm;text-decoration: underline overline wavy blue;text-shadow: 0px 1px #101010;}"
+					+ "p.p10{font-size:1rem;margin-bottom: 12px;text-align: left; margin-top: 0cm; line-height: 110%; background: transparent;  margin-left: 30pt;  margin-right: 0cm;text-decoration: underline overline wavy red;}"
+					+ "p.p11{font-size:1.167rem;margin-bottom: 0cm; margin-top: 0cm; line-height: 105%; background: yellow;  margin-left: 8pt;  margin-right: 10px;}"
 					+ ".commentaire{margin-left: 0px; margin-bottom: 24px; margin-top: 24px;font-size:1.4rem}"
 					+ "p.p2{margin-left: 0px; margin-bottom: 0cm; margin-top: 4px; line-height: 115%}"
 					+ "p.p3{margin-left: 20px; line-height: 100%; border: 1px solid black; background-color: lightcyan; margin-right: 10px;  }"
-					+ "p.p4{margin-left: 0px; margin-bottom: 0cm; margin-top: 4px; margin-right: 4px; line-height: 115%; background: darkblue; color:white; font-size: 20px; white-space: pre;}"
-					+ "p.p5{margin-left: 80px; margin-bottom: 0cm; margin-top: 4px; margin-right: 80px; line-height: 115%; background: red; color:white; font-size: 20px;}"
-					+ "p.p6{margin-left: 80px; margin-bottom: 0cm; margin-top: 4px; margin-right: 80px; line-height: 115%; background: beige; color:darkcyan; font-size: 20px;}"
-					+ "p.p7{margin-left: 80px; margin-bottom: 0cm; margin-top: 4px; margin-right: 80px; line-height: 115%; background: #7FFF00; font-size: 20px;}"
+					+ "p.p4{margin-left: 0px; margin-bottom: 0cm; margin-top: 4px; margin-right: 4px; line-height: 115%; background: darkblue; color:white; font-size: 1.25rem; white-space: pre;}"
+					+ "p.p5{margin-left: 80px; margin-bottom: 0cm; margin-top: 4px; margin-right: 80px; line-height: 115%; background: red; color:white; font-size: 1.25rem;}"
+					+ "p.p6{margin-left: 80px; margin-bottom: 0cm; margin-top: 4px; margin-right: 80px; line-height: 115%; background: beige; color:darkcyan; font-size: 1.25rem;}"
+					+ "p.p7{margin-left: 80px; margin-bottom: 0cm; margin-top: 4px; margin-right: 80px; line-height: 115%; background: #7FFF00; font-size: 1.25rem;}"
 					+ "#navbar {overflow: hidden;background-color: #333;width:100%;box-shadow: 5px 10px 8px #888888;}"
 					+ "#navbar a {float: left;display: block;color: #f2f2f2;text-align: center;padding: 14px 16px;text-decoration: none;font-size: 17px;}"
 					+ "#navbar a:hover {background-color: #ddd;color: black;}" 

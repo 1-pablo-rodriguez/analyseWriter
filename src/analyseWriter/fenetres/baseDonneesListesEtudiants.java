@@ -25,6 +25,7 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableColumnModel;
 
 import analyseWriter.MEPTL.commandes;
+import analyseWriter.baseEvaluations.AssociationListeEtudiants;
 import analyseWriter.baseListesEtudiants.EmailValidator;
 import analyseWriter.baseListesEtudiants.chargeListeEtudiants;
 import analyseWriter.baseListesEtudiants.ecritureBaseListesEtudiants;
@@ -284,7 +285,7 @@ public class baseDonneesListesEtudiants extends JFrame{
 		btnPasDeListe.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				commandes.nodeCSV = null;
+				AssociationListeEtudiants.deselectionner();
 				baseDonneesListesEtudiants.getInstance(-1);
 				lblNomListe.setText("Pas de liste sélectionnée.");
 			}
